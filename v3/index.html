@@ -283,7 +283,7 @@
           <div>
             <h3 style="margin-top:0.5rem">점수표 (상황마다 가장 점수가 높은 행동)</h3>
             <div class="qtable" id="qtable"></div>
-            <p class="hint">◀◀ 왼쪽으로 크게, ◀ 조금, — 수평, ▶ 오른쪽으로 조금, ▶▶ 크게. 상황 15가지 × 행동 5가지 = 75칸. 서보 각도는 0.1초에 2°까지만 바뀌어요.</p>
+            <p class="hint">◀◀ 왼쪽으로 크게, ◀ 조금, — 수평, ▶ 오른쪽으로 조금, ▶▶ 크게. 상황 15가지 × 행동 5가지 = 75칸. 판 보호: 각도는 0.1초에 2°까지만, 방향을 바꾼 뒤 0.5초는 반대로 못 가요. 각도를 바꾸면 보상에서 조금 빼요(움직임 벌점).</p>
             <canvas class="simcv" id="curveCv" width="640" height="190" aria-label="학습 곡선. 연습 횟수에 따라 가운데 칸 비율이 오르는 선"></canvas>
             <p class="hint">학습 곡선: 선 5개는 따로 배운 5번, 점선은 탐험 비율이에요. 5번 중 가상 점수가 가장 좋은 점수표를 골라요.</p>
           </div>
@@ -394,7 +394,7 @@
         <h3>강화학습 원리 (이 앱에서는)</h3>
         <ul>
           <li><b>에이전트와 환경</b>: 배우는 쪽(점수표를 가진 학생)과 그 학생이 움직이는 세상(가상 트랙, 실물 트랙)이에요.</li>
-          <li><b>상태</b>: 공 위치 5칸 × 움직임 3가지 = 15가지. <b>행동</b>: 왼쪽으로 크게, 왼쪽으로 조금, 수평, 오른쪽으로 조금, 오른쪽으로 크게(5가지). 각도는 0.1초에 2°까지만 바뀌어요. <b>보상</b>: 0.1초마다 공이 가운데에 가까울수록 1에 가까운 점수.</li>
+          <li><b>상태</b>: 공 위치 5칸 × 움직임 3가지 = 15가지. <b>행동</b>: 왼쪽으로 크게, 왼쪽으로 조금, 수평, 오른쪽으로 조금, 오른쪽으로 크게(5가지). 각도는 0.1초에 2°까지만 바뀌어요. <b>보상</b>: 0.1초마다 공이 가운데에 가까울수록 1에 가까운 점수에서, 서보 각도를 바꾼 만큼 조금 뺀 값(움직임 벌점). 벌점이 없으면 점수표가 0.1초마다 각도를 이리저리 바꿔 판이 떨리고 빠질 수 있어요. 실제 로봇 강화학습도 같은 이유로 움직임 벌점을 줘요.</li>
           <li><b>정책</b>: 상태마다 고를 행동. 이 앱에서는 점수표(Q표)에서 점수가 가장 높은 행동이에요.</li>
           <li><b>탐험과 활용</b>: 처음엔 마구 해 보며(탐험) 여러 행동의 결과를 알아보고, 점점 배운 대로(활용) 해요. 학습 곡선의 점선이 탐험 비율이에요.</li>
           <li><b>점수표 고치기(SARSA)</b>: 한 행동을 한 뒤 받은 보상과 다음 상황의 점수를 보고 그 칸의 점수를 조금 고쳐요. ③ 가상 학습의 '한 걸음씩 보기'에서 숫자로 볼 수 있어요.</li>
@@ -499,6 +499,15 @@ function stateOf(u, v){
    서보 각도는 0.1초에 RATE°까지만 바뀜(갑자기 크게 기울이면 공이 튀고 트랙이 흔들려서). 가상도 똑같이 해서 강화학습이 '천천히 바뀌는 각도'에 맞춰 배움 */
 var NA = 5, RATE = 2;
 function stepCmd(cur, target){ return cur + clamp(target - cur, -RATE, RATE); }
+/* 판 보호: 0.1초에 RATE°까지만, 방향을 바꾼 뒤 DWELL걸음(0.5초) 안에는 반대로 못 감. 판이 너무 자주 떨리면 빠져서 */
+var DWELL = 5, PEN = 0.05;
+function newAct(a){ return {cmd:a, ld:0, lt:-99, t:0}; }
+function moveCmd(ac, target){
+  var nc = stepCmd(ac.cmd, target), d = Math.sign(nc - ac.cmd);
+  if(d && d === -ac.ld && ac.t - ac.lt < DWELL) nc = ac.cmd;
+  else if(d){ if(d !== ac.ld) ac.lt = ac.t; ac.ld = d; }
+  ac.t++; var moved = Math.abs(nc - ac.cmd); ac.cmd = nc; return moved;
+}
 function actsOf(sp){
   var sl = function(big){ var d = big - sp.aC; if(Math.abs(d) <= 1) return big; var v = sp.aC + d / 2; return d > 0 ? Math.ceil(v - 1e-9) : Math.floor(v + 1e-9); };
   return [sp.aL, sl(sp.aL), sp.aC, sl(sp.aR), sp.aR];
@@ -529,14 +538,15 @@ function greedyOf(q, s, r){
 function runEpisode(w, ag, acts, learn, steps, x0){
   var p = w.p, L = p.L;
   w.reset(x0, acts[2]);
-  var prev = w.observe(), s = null, a = null, late = 0, lateN = 0, cmd = acts[2];
+  var prev = w.observe(), s = null, a = null, late = 0, lateN = 0, ac = newAct(acts[2]), moved = 0;
   for(var k = 0; k < steps; k++){
     var obs = w.observe(), v = (obs - prev) / DT; prev = obs;
     var s2 = stateOf(obs / L, v);
-    var rw = 1 - Math.min(1, Math.abs(obs - L / 2) / (L / 2));
+    /* 보상 = 가운데에 가까운 정도 − 움직임 벌점(방금 각도를 바꾼 만큼) */
+    var rw = 1 - Math.min(1, Math.abs(obs - L / 2) / (L / 2)) - PEN * moved;
     var a2 = ag.act(s2);
     if(learn && s !== null) ag.learn(s, a, rw, s2, a2);
-    cmd = stepCmd(cmd, acts[a2]); w.command(cmd); w.step(DT);
+    moved = moveCmd(ac, acts[a2]); w.command(ac.cmd); w.step(DT);
     s = s2; a = a2;
     if(k >= steps / 2){ lateN++; if(clamp(Math.floor(w.x / L * 5), 0, 4) === 2) late++; }
   }
@@ -1264,7 +1274,7 @@ function stepNew(){
   var sp = readSP(); if(validSP(sp)){ setMsg('#spMsg', validSP(sp), 'bad'); return null; }
   var wp = simWorldParams(sp), r = rng((Date.now() % 1e6) + 5), w = new World(wp, (Date.now() % 1e6) + 9), ag = new Agent(r);
   w.reset(r() * wp.L, sp.aC);
-  return {sp:sp, wp:wp, acts:actsOf(sp), cmd:sp.aC, r:r, w:w, ag:ag, s:null, a:null, prev:w.observe(), k:0, ep:1, timer:null};
+  return {sp:sp, wp:wp, acts:actsOf(sp), ac:newAct(sp.aC), moved:0, r:r, w:w, ag:ag, s:null, a:null, prev:w.observe(), k:0, ep:1, timer:null};
 }
 function lit(id){ ['#lpS', '#lpA', '#lpR', '#lpU'].forEach(function(x){ $(x).classList.toggle('on', x === id); }); }
 function stepOnce(){
@@ -1274,24 +1284,24 @@ function stepOnce(){
   var st = stepper, wp = st.wp, ag = st.ag;
   ag.eps = Math.max(0.05, 1 - (st.ep - 1) / 15);            /* 판이 갈수록 탐험이 줄어듦 */
   var obs = st.w.observe(), v = (obs - st.prev) / DT; st.prev = obs;
-  var u = clamp(obs / wp.L, 0, 1), s2 = stateOf(u, v), rw = 1 - Math.min(1, Math.abs(obs - wp.L / 2) / (wp.L / 2));
+  var u = clamp(obs / wp.L, 0, 1), s2 = stateOf(u, v), near = 1 - Math.min(1, Math.abs(obs - wp.L / 2) / (wp.L / 2)), pen = PEN * st.moved, rw = near - pen;
   var explore = st.r() < ag.eps, a2 = explore ? Math.floor(st.r() * NA) : ag.greedy(s2), up = null;
   if(st.s !== null){ var i = st.s * NA + st.a, old = ag.Q[i], nxt = ag.Q[s2 * NA + a2]; ag.learn(st.s, st.a, rw, s2, a2); up = {s:st.s, a:st.a, old:old, neu:ag.Q[i], nxt:nxt}; }
-  st.cmd = stepCmd(st.cmd, st.acts[a2]); st.w.command(st.cmd); st.w.step(DT);
+  st.moved = moveCmd(st.ac, st.acts[a2]); st.w.command(st.ac.cmd); st.w.step(DT);
   var ps = st.s; st.s = s2; st.a = a2; st.k++;
   drawSide(simCtx, simCv.width, simCv.height, {phi:st.w.phi(), x:st.w.x, L:wp.L, ballD:st.sp.ball, servo:st.w.servo, title:'한 걸음씩 보기: ' + st.ep + '번째 판, ' + st.k + '걸음', sub:'탐험 ' + Math.round(ag.eps * 100) + '%'});
   renderQ($('#qtable'), ag.Q, s2, up ? up.s : -1);
   var pv = function(x){ return POS[Math.floor(x / 3)] + ', ' + MOV[x % 3]; };
   var h = '<b>① 상황:</b> 공이 ' + POS[Math.floor(s2 / 3)] + ' 칸, ' + MOV[s2 % 3] + ' (주황 테두리 칸)<br>' +
-    '<b>② 행동:</b> ' + (explore ? '<span class="ex">탐험!</span> 아무 행동이나' : '점수가 가장 높은 행동') + ' → ' + SYM[a2] + ' ' + ACTN[a2] + ' (목표 A' + st.acts[a2] + ', 보낸 각도 A' + st.cmd + ', 탐험 비율 ' + Math.round(ag.eps * 100) + '%)<br>' +
-    '<b>③ 보상:</b> ' + rw.toFixed(2) + ' (가운데일수록 1, 끝이면 0)<br>' +
+    '<b>② 행동:</b> ' + (explore ? '<span class="ex">탐험!</span> 아무 행동이나' : '점수가 가장 높은 행동') + ' → ' + SYM[a2] + ' ' + ACTN[a2] + ' (목표 A' + st.acts[a2] + ', 보낸 각도 A' + st.ac.cmd + ', 탐험 비율 ' + Math.round(ag.eps * 100) + '%)<br>' +
+    '<b>③ 보상:</b> ' + rw.toFixed(2) + ' = 가운데 ' + near.toFixed(2) + (pen > 0 ? ' − 움직임 벌점 ' + pen.toFixed(2) : '') + ' (가운데일수록 1, 각도를 바꾸면 조금 깎임)<br>' +
     (up ? '<b>④ 점수표 고치기:</b> 방금 전(' + pv(up.s) + ')에 한 ' + SYM[up.a] + ' ' + ACTN[up.a] + ' 점수를 ' + (up.neu > up.old ? '올림' : up.neu < up.old ? '내림' : '그대로') + ' (초록 테두리 칸)' +
       ($('#stepMath').checked ? '<br><span class="math" title="새 점수 = 옛 점수 + 학습률 0.1 × (보상 + 할인율 0.95 × 다음 점수 − 옛 점수). 할인율은 앞으로 받을 보상을 얼마나 생각할지예요">새 점수 = ' + up.old.toFixed(2) + ' + 0.1 × (' + rw.toFixed(2) + ' + 0.95 × ' + up.nxt.toFixed(2) + ' − ' + up.old.toFixed(2) + ') = ' + up.neu.toFixed(2) + '</span>' : '')
       : '<b>④ 점수표 고치기:</b> 판의 첫 걸음이라 고칠 칸이 아직 없어요');
   $('#stepBox').innerHTML = h;
   $('#stepInfo').textContent = st.ep + '번째 판 ' + st.k + '/100걸음';
   lit(['#lpS', '#lpA', '#lpR', '#lpU'][st.k % 4]);
-  if(st.k >= 100){ st.k = 0; st.ep++; st.w.reset(st.r() * wp.L, st.sp.aC); st.cmd = st.sp.aC; st.prev = st.w.observe(); st.s = null; st.a = null; }
+  if(st.k >= 100){ st.k = 0; st.ep++; st.w.reset(st.r() * wp.L, st.sp.aC); st.ac = newAct(st.sp.aC); st.moved = 0; st.prev = st.w.observe(); st.s = null; st.a = null; }
 }
 $('#stepOne').addEventListener('click', function(){ stepStop(); stepOnce(); });
 $('#stepAuto').addEventListener('click', function(){
@@ -1314,7 +1324,7 @@ $('#simPlay').addEventListener('click', function(){
   var sp = Qs.params, wp = simWorldParams(sp), acts = actsOf(sp), r = rng(Date.now() % 1e6);
   var w = new World(wp, Date.now() % 1e6), startX = (r() < 0.5 ? 0.05 : 0.95) * wp.L;
   w.reset(startX, sp.aC);
-  var st = {stop:false, simT:0, nextDec:0, prev:w.observe(), inC:0, n:0, s:-1, cmd:sp.aC};
+  var st = {stop:false, simT:0, nextDec:0, prev:w.observe(), inC:0, n:0, s:-1, ac:newAct(sp.aC)};
   playing = st; $('#simPlay').textContent = '멈추기';
   var last = performance.now();
   function frame(now){
@@ -1325,7 +1335,7 @@ $('#simPlay').addEventListener('click', function(){
       if(st.simT >= st.nextDec){
         var obs = w.observe(), v = (obs - st.prev) / DT; st.prev = obs;
         st.s = stateOf(obs / wp.L, v);
-        st.cmd = stepCmd(st.cmd, acts[greedyOf(Qs.q, st.s, r)]); w.command(st.cmd);
+        moveCmd(st.ac, acts[greedyOf(Qs.q, st.s, r)]); w.command(st.ac.cmd);
         st.nextDec += DT; st.n++; if(clamp(Math.floor(w.x / wp.L * 5), 0, 4) === 2) st.inC++;
       }
       var stp = Math.min(DT / 2, end - st.simT); w.step(stp); st.simT += stp;
@@ -1344,7 +1354,7 @@ function updateRealInfo(){
   if(!Qs){ $('#realInfo').textContent = '아직 점수표가 없어요. 먼저 ③ 가상 학습에서 [학습하기]를 누르세요.'; $('#runBtn').disabled = true; renderQ($('#qtable2'), null, -1); return; }
   var p = Qs.params;
   var ac = actsOf(p);
-  $('#realInfo').textContent = '목표 각도: 왼쪽 크게 A' + ac[0] + ', 조금 A' + ac[1] + ', 수평 A' + ac[2] + ', 오른쪽 조금 A' + ac[3] + ', 크게 A' + ac[4] + ' (0.1초에 ' + RATE + '°씩, ' + srcName(Qs.source) + '으로 학습' + (Qs.params.dr ? ', 값 흔들기' : '') + ', 가상 점수 ' + Math.round(Qs.score * 100) + '%)';
+  $('#realInfo').textContent = '목표 각도: 왼쪽 크게 A' + ac[0] + ', 조금 A' + ac[1] + ', 수평 A' + ac[2] + ', 오른쪽 조금 A' + ac[3] + ', 크게 A' + ac[4] + ' (0.1초에 ' + RATE + '°씩, 반대 방향은 0.5초 뒤, ' + srcName(Qs.source) + '으로 학습' + (Qs.params.dr ? ', 값 흔들기' : '') + ', 가상 점수 ' + Math.round(Qs.score * 100) + '%)';
   $('#runBtn').disabled = !!runner;
   renderQ($('#qtable2'), Qs.q, -1);
 }
@@ -1402,22 +1412,22 @@ async function startRun(){
   if(from === 'alt'){ var prev = getRuns(); from = prev.length && prev[prev.length - 1].from === 'left' ? 'right' : 'left'; }
   if(from !== 'here' && !(await moveToEnd(from))) return;
   var p = Qs.params, acts = actsOf(p), Lm = trackMM() / 1000, r = rng(12345);
-  runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null, from:from, cmd:lastServoA > 0 ? lastServoA : p.aC};
-  runner.cmd = stepCmd(runner.cmd, p.aC); sendA(runner.cmd, true);
+  runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null, from:from, ac:newAct(lastServoA > 0 ? lastServoA : p.aC)};
+  moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd, true);
   runner.timer = setInterval(function(){
     var ob = readBall(), now = performance.now() / 1000;
-    if(!ob || !ob.ok){ runner.lost++; $('#runText').textContent = '공을 못 찾았어요. 수평으로 기다려요.'; if(runner.lost >= 3){ runner.cmd = stepCmd(runner.cmd, p.aC); sendA(runner.cmd); } runner.log.push({u:null, a:runner.cmd}); return; }
+    if(!ob || !ob.ok){ runner.lost++; $('#runText').textContent = '공을 못 찾았어요. 수평으로 기다려요.'; if(runner.lost >= 3){ moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd); } runner.log.push({u:null, a:runner.ac.cmd}); return; }
     runner.lost = 0;
     var v = runner.prevU == null ? 0 : (ob.u - runner.prevU) * Lm / Math.max(0.03, now - runner.prevT);
     runner.prevU = ob.u; runner.prevT = now;
     var s = stateOf(ob.u, v), a = greedyOf(Qs.q, s, r);
-    runner.cmd = stepCmd(runner.cmd, acts[a]); sendA(runner.cmd); runner.log.push({u:ob.u, a:runner.cmd});
+    moveCmd(runner.ac, acts[a]); sendA(runner.ac.cmd); runner.log.push({u:ob.u, a:runner.ac.cmd});
     runner.hist.push([now, clamp(Math.floor(ob.u * 5), 0, 4) === 2 ? 1 : 0]);
     while(runner.hist.length && runner.hist[0][0] < now - 10) runner.hist.shift();
     var inC = runner.hist.reduce(function(x, y){ return x + y[1]; }, 0) / runner.hist.length;
     $('#runScore').textContent = Math.round(inC * 100) + '%'; runner.score = inC;
     $('#zball').style.left = (ob.u * 100).toFixed(1) + '%';
-    $('#runText').textContent = '실행 ' + ((performance.now() - runner.t0) / 1000).toFixed(0) + '초, 공: ' + POS[clamp(Math.floor(ob.u * 5), 0, 4)] + ', ' + MOV[v < -V0 ? 0 : v > V0 ? 2 : 1] + ' → ' + ACTN[a] + ' (목표 A' + acts[a] + ', 지금 A' + runner.cmd + ')';
+    $('#runText').textContent = '실행 ' + ((performance.now() - runner.t0) / 1000).toFixed(0) + '초, 공: ' + POS[clamp(Math.floor(ob.u * 5), 0, 4)] + ', ' + MOV[v < -V0 ? 0 : v > V0 ? 2 : 1] + ' → ' + ACTN[a] + ' (목표 A' + acts[a] + ', 지금 A' + runner.ac.cmd + ')';
     renderQ($('#qtable2'), Qs.q, s);
   }, 100);
   $('#runBtn').disabled = true; $('#stopBtn').disabled = false;
