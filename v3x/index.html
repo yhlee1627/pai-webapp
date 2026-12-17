@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>공 세우기 강화학습 · 피지컬 AI 실습 v3</title>
+<title>공 세우기 강화학습 · 피지컬 AI 실습 v3x 시험판</title>
 <style>
   :root{
     --bg:#f4f6f9; --card:#ffffff; --ink:#1b2230; --sub:#5d6677; --line:#e2e6ec;
@@ -260,7 +260,9 @@
             <label title="출발할 때 버티는 힘 ÷ 굴러가는 동안 받는 저항. 클수록 한번 구르면 잘 안 멈춰요">끈적임(보통 1.2)<input type="number" id="sp_sticky" step="0.1" min="1" max="10"></label>
             <label title="트랙 양 끝(끝막이 근처)에서 공이 출발하려면 가운데보다 더 기울여야 하는 각도">끝 붙음(°, 보통 0.5)<input type="number" id="sp_endStick" step="0.1" min="0" max="5"></label>
           </div>
-          <div class="row wrap" style="margin-top:0.375rem"><button class="btn" id="spDefault">기본값으로</button><span class="hint">② 실물 재기나 ④ 실행 기록으로 고치기를 하면 저절로 바뀌어요.</span></div>
+          <div class="row wrap" style="margin-top:0.375rem"><button class="btn" id="spDefault">기본값으로</button>
+            <label class="tog" title="micro:bit V2는 서보 신호를 20ms 주기의 1024칸으로 내보내서 1° 명령이 실제로는 약 1.76° 계단으로 움직여요(A96과 A97이 같은 신호). V1이면 끄세요"><input type="checkbox" id="spQuant"> 서보 계단(micro:bit V2, 약 1.76°)</label>
+            <span class="hint">② 실물 재기나 ④ 실행 기록으로 고치기를 하면 값이 저절로 바뀌어요.</span></div>
         </details>
         <div class="row wrap" style="margin-top:0.5rem">
           <button class="btn primary" id="trainBtn">학습하기</button>
@@ -403,6 +405,8 @@
         </ul>
         <h3>실제 로봇과 비교 (마이크로덕)</h3>
         <p>엔비디아가 시연한 오리 로봇 마이크로덕도 같은 틀로 배워요. 가상에서 4,096개 환경을 동시에 돌려 강화학습을 하고, 가장 잘 배운 정책을 파일 하나로 실물에 내려받아요. 서보의 명령 지연, 백래시, 전압 강하를 흉내 낸 서보 모델(시스템 식별)도 써요. 다른 점은 크기예요. 마이크로덕은 신경망과 GPU를 쓰고, 이 앱은 칸 75개짜리 점수표로 브라우저에서 2만 판을 몇 초에 해요. 시연 무대에서도 몇 대는 넘어졌을 만큼, 가상과 실물의 차이를 줄이는 일은 실제 로봇에서도 가장 어려운 부분이에요.</p>
+        <h3>서보 계단 (micro:bit V2)</h3>
+        <p>micro:bit V2는 서보 신호를 20ms 주기의 1024칸으로 나눠 내보내요. 한 칸이 19.5µs라서, 1° 명령을 보내도 서보는 실제로 약 1.76° 계단으로 움직여요. A96과 A97, A98과 A99는 똑같은 신호예요. 그래서 진짜 수평이 두 계단 사이에 있으면 트랙을 완전히 수평으로 둘 수 없어요. 실물 모드의 가상 트랙도 같은 계단을 써서, 가상에서 배운 각도가 실물에서도 같은 뜻이 되게 해요. micro:bit V1이면 ③ 가상 트랙 값에서 '서보 계단'을 끄세요.</p>
         <h3>점수표 읽기</h3>
         <p>가로는 공 위치(왼쪽 끝~오른쪽 끝 5칸), 세로는 공 움직임(왼쪽으로 가는 중, 멈춤, 오른쪽으로 가는 중)이에요. 칸 안의 화살표는 그 상황에서 점수가 가장 높은 행동이에요. 학습이 잘 되면 '공이 왼쪽에 있으면 오른쪽으로 굴리고, 이미 가운데로 오고 있으면 수평'처럼 사람이 생각할 만한 규칙이 저절로 나타나요.</p>
         <h3>한계</h3>
@@ -506,7 +510,8 @@ var NA = 5, RATE = 2;
 /* micro:bit 기존 hex는 서보 신호를 20ms 주기의 1024칸으로 내보내 실제로는 약 1.76° 계단으로 움직임(A96과 A97, A98과 A99가 같은 신호).
    실물 모드의 가상 트랙도 같은 계단을 써서, 가상에서 배운 각도가 실물에서도 같은 뜻이 되게 함 */
 function qOld(A){ var a = Math.round(A), us = Math.floor((500000 + 2000 * Math.floor(a * 1000 / 180)) / 1000), v = Math.floor(1024 * us / 20000); return (v * 20000 / 1024 - 500) * 180 / 2000; }
-function quantOf(){ return mode === 'real' ? qOld : null; }
+/* 연습용 가상 실물도 micro:bit V2처럼 계단으로 움직임 */
+function quantOf(){ return !(typeof SP === 'object' && SP && SP.quant === false) ? qOld : null; }
 function effA(a){ var q = quantOf(); return q ? q(a) : a; }
 /* 실제 각도가 mid에 가장 가까운 명령 각도 */
 function levelCmd(mid){ var q = quantOf(), b = Math.round(mid); if(!q) return b; for(var a = Math.round(mid) - 3; a <= Math.round(mid) + 3; a++) if(Math.abs(q(a) - mid) < Math.abs(q(b) - mid)) b = a; return b; }
@@ -611,7 +616,7 @@ var HID = hiddenOf(hiddenSeed);
 function practiceParams(hd){
   var crrS = Math.sin(hd.start * D2R);
   return {L:(TRACK_MM - hd.ball) / 1000, c:0.7, crrS:crrS, crr:crrS / hd.sticky, camLat:hd.lat, actLat:0.01,
-          servoRate:545, db:0.72, noise:0.001, mid:hd.zero, sgn:-1, e:0.3, aStart:90};
+          servoRate:545, db:0.72, noise:0.001, mid:hd.zero, sgn:-1, e:0.3, aStart:90, q:qOld};
 }
 var pworld = new World(practiceParams(HID), hiddenSeed);
 pworld.place(pworld.p.L * 0.15);
@@ -1173,7 +1178,7 @@ function renderQ(el, q, cur, upd){
 
 /* ---------- 칩, 메시지 ---------- */
 function setMsg(sel, t, cls){ var e = $(sel); e.textContent = t; e.className = 'msg' + (cls ? ' ' + cls : ''); }
-function sameParams(a, b){ if(!a || !b) return false; return ['aL','aR','aC','mid','start','lat','ball','sticky','endStick'].every(function(k){ return Math.abs((a[k] == null ? 1.2 : a[k]) - (b[k] == null ? 1.2 : b[k])) < 1e-9; }) && !!a.dr === !!b.dr; }
+function sameParams(a, b){ if(!a || !b) return false; return ['aL','aR','aC','mid','start','lat','ball','sticky','endStick'].every(function(k){ return Math.abs((a[k] == null ? 1.2 : a[k]) - (b[k] == null ? 1.2 : b[k])) < 1e-9; }) && !!a.dr === !!b.dr && (a.quant !== false) === (b.quant !== false); }
 function updateChips(){
   var cd = $('#chipDev'), cm = $('#chipMb'), cq = $('#chipQ');
   var mbText = port ? (mbOk ? 'micro:bit 연결됨' : 'micro:bit 대답 없음') : wantPort ? 'micro:bit 다시 잇는 중' : 'micro:bit 미연결';
@@ -1195,8 +1200,8 @@ function updateChips(){
 /* ---------- 가상 트랙 값 칸 ---------- */
 var spIds = {aL:'#sp_aL', aR:'#sp_aR', aC:'#sp_aC', mid:'#sp_mid', start:'#sp_start', lat:'#sp_lat', ball:'#sp_ball', sticky:'#sp_sticky', endStick:'#sp_endStick'};
 function spSum(){ var a = actsOf(SP); $('#spSum').textContent = '행동 각도 A' + a.join('/') + ', 실제 수평 ' + SP.mid + '°, 구르기 시작 ' + SP.start + '°, 끝 붙음 ' + SP.endStick + '°, 지연 ' + SP.lat + '초, 끈적임 ' + SP.sticky; }
-function fillSP(){ for(var k in spIds) $(spIds[k]).value = SP[k]; $('#spDR').checked = !!SP.dr; showBadge(); spSum(); }
-function readSP(){ var o = {}; for(var k in spIds) o[k] = parseFloat($(spIds[k]).value); o.dr = $('#spDR').checked; return o; }
+function fillSP(){ for(var k in spIds) $(spIds[k]).value = SP[k]; $('#spDR').checked = !!SP.dr; $('#spQuant').checked = SP.quant !== false; showBadge(); spSum(); }
+function readSP(){ var o = {}; for(var k in spIds) o[k] = parseFloat($(spIds[k]).value); o.dr = $('#spDR').checked; o.quant = $('#spQuant').checked; return o; }
 function srcName(x){ return x === 'measured' ? '실물에서 잰 값' : x === 'fitted' ? '실행 기록으로 고친 값' : x === 'edited' ? '직접 고친 값' : '기본값'; }
 function showBadge(){
   var b = $('#paramBadge');
@@ -1276,6 +1281,7 @@ function jitterWP(sp, r){
   return simWorldParams(q);
 }
 $('#spDR').addEventListener('change', function(){ SP.dr = this.checked; store.set('sim', SP); updateChips(); });
+$('#spQuant').addEventListener('change', function(){ SP.quant = this.checked; store.set('sim', SP); spSum(); updateChips(); });
 
 /* 학습 곡선: 가로 = 연습 판 수, 세로 = 그 사이 판들에서 공이 가운데 칸에 있던 비율 */
 function drawCurve(curves, N, PER, best){
@@ -1805,7 +1811,7 @@ function measToSP(m){
   var aC = levelCmd(mid); if(aC === aL || aC === aR) aC = Math.floor(mid);
   var lat = isFinite(m.lat) ? Math.max(0.08, m.lat) : SP.lat;
   var sticky = isFinite(m.sticky) ? clamp(m.sticky, 1, 10) : (SP.sticky || 1.2);
-  return {sp:{aL:aL, aR:aR, aC:aC, mid:mid, start:start, lat:lat, ball:SP.ball, sticky:sticky, endStick:es, dr:SP.dr}, wide:wide,
+  return {sp:{aL:aL, aR:aR, aC:aC, mid:mid, start:start, lat:lat, ball:SP.ball, sticky:sticky, endStick:es, dr:SP.dr, quant:SP.quant}, wide:wide,
           latFloor:isFinite(m.lat) && m.lat < 0.08};
 }
 function showSummary(){
