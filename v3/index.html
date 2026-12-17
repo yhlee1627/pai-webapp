@@ -786,6 +786,7 @@ function showDetect(){
 /* 트랙 선 위 위치(0 왼쪽 끝 ~ 1 오른쪽 끝)와 선에서 떨어진 정도. 원본 영상 픽셀로 계산 */
 function lineFit(pv, r){
   if(!cam.PL || !cam.PR) return null;
+  if(Math.hypot(cam.PR.x - cam.PL.x, cam.PR.y - cam.PL.y) < 0.03) return null;   /* 양 끝이 아직 제대로 안 잡혔으면 거르지 않음 */
   var ax = (cam.PR.x - cam.PL.x) * r.vw, ay = (cam.PR.y - cam.PL.y) * r.vh, L2 = ax * ax + ay * ay;
   if(L2 < 16) return null;
   var bx = (pv.x - cam.PL.x) * r.vw, by = (pv.y - cam.PL.y) * r.vh;
