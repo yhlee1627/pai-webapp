@@ -211,7 +211,7 @@
           <div class="msg" id="endText"></div>
         </div>
         <h3>처음부터 다시</h3>
-        <div class="row wrap"><button class="btn" id="resetAll">모두 초기화</button><span class="hint" id="resetText">점수표, 학습 곡선, 실행 점수 기록, 가상 트랙 값, 잰 값, 쉬는 각도, 공 색, 빈 트랙 사진, 트랙 양 끝을 지워요. 카메라 선택과 화면 맞추기(확대, 반전)는 남겨요.</span></div>
+        <div class="row wrap"><button class="btn" id="resetAll">모두 초기화</button><span class="hint" id="resetText">점수표, 학습 곡선, 실행 점수 기록, 모은 실행 기록, 가상 트랙 값, 잰 값, 쉬는 각도, 공 색, 빈 트랙 사진, 트랙 양 끝을 지워요. 카메라 선택과 화면 맞추기(확대, 반전)는 남겨요.</span></div>
       </div>
 
       <!-- ② 가상 학습 -->
@@ -258,7 +258,13 @@
       <div class="panel" id="p-real" role="tabpanel">
         <p class="lead"><b>가상에서 배운 점수표를 실물에 그대로 써요.</b> 실물에서는 학습하지 않고 0.1초마다 점수표대로 움직이기만 해요.</p>
         <div class="hint" id="realInfo"></div>
-        <div class="row wrap" style="margin-top:0.625rem">
+        <div class="row wrap" style="margin-top:0.625rem"><span class="hint">공 출발 위치</span>
+          <label class="tog"><input type="radio" name="runFrom" value="here" checked> 지금 자리</label>
+          <label class="tog"><input type="radio" name="runFrom" value="left"> 왼쪽 끝</label>
+          <label class="tog"><input type="radio" name="runFrom" value="right"> 오른쪽 끝</label>
+          <label class="tog"><input type="radio" name="runFrom" value="alt"> 번갈아</label>
+        </div>
+        <div class="row wrap" style="margin-top:0.5rem">
           <button class="btn primary big" id="runBtn">시작</button>
           <button class="btn big" id="stopBtn" disabled>멈춤</button>
         </div>
@@ -268,8 +274,9 @@
         <div class="hint" id="runText"></div>
         <div class="hint" id="loopText" style="margin-top:0.375rem"></div>
         <h3>실행 기록으로 가상 고치기 (실패를 반영해 다시 학습)</h3>
-        <p class="hint">실행하는 동안 0.1초마다 보낸 각도와 실제 공 위치를 기록해요. 같은 각도를 가상 트랙에 그대로 넣었을 때 가상의 공이 실물과 가장 비슷하게 움직이도록 수평 각도, 출발 저항, 끈적임, 지연을 찾아 고쳐요. 5초 넘게 실행한 뒤 멈추면 쓸 수 있어요.</p>
-        <div class="row wrap"><button class="btn" id="fitBtn" disabled>실행 기록으로 가상 고치기</button><button class="btn primary" id="fitApply" disabled>고친 값으로 다시 학습</button></div>
+        <p class="hint">실행하는 동안 0.1초마다 보낸 각도와 실제 공 위치를 기록해요. 같은 각도를 가상 트랙에 그대로 넣었을 때 가상의 공이 실물과 가장 비슷하게 움직이도록 수평 각도, 출발 저항, 끈적임, 지연을 찾아 고쳐요. 최근 실행 기록을 4개까지 모아 함께 맞춰요. 실행 하나에만 맞추면 그 실행의 실패에 지나치게 맞춰지기 쉬워서, 왼쪽 끝과 오른쪽 끝에서 출발한 실행을 함께 모으면 좋아요(출발 위치 '번갈아').</p>
+        <div class="hint" id="runsInfo"></div>
+        <div class="row wrap"><button class="btn" id="fitBtn" disabled>실행 기록으로 가상 고치기</button><button class="btn primary" id="fitApply" disabled>고친 값으로 다시 학습</button><button class="btn" id="runsClear" disabled>모은 기록 지우기</button></div>
         <div class="msg" id="fitText"></div>
         <canvas class="simcv" id="fitCv" width="640" height="220" hidden aria-label="실물 공 위치와 가상 공 위치를 겹쳐 그린 그래프"></canvas>
         <h3>지금 쓰는 점수표</h3>
@@ -1281,15 +1288,55 @@ function updateRealInfo(){
   $('#runBtn').disabled = !!runner;
   renderQ($('#qtable2'), Qs.q, -1);
 }
-function startRun(){
-  if(!Qs) return;
+var mover = null;
+function runFromVal(){ var el = document.querySelector('input[name=runFrom]:checked'); return el ? el.value : 'here'; }
+/* 실행 전에 공을 한쪽 끝으로 보냄: 각도는 1°씩 천천히 (한 번에 크게 바꾸면 공이 튀어 나감) */
+async function moveToEnd(side){
+  var p = Qs.params, end = side === 'left' ? 0 : 1, name = side === 'left' ? '왼쪽' : '오른쪽';
+  if(mode === 'practice'){ pworld.place(side === 'left' ? 0 : pworld.p.L); await sleep(300); return true; }
+  var sL = p.aL > p.mid ? 1 : -1, dir = side === 'left' ? sL : -sL, base = p.aC;
+  var M = mover = {stop:false, seen:performance.now()};
+  $('#runBtn').disabled = true; $('#stopBtn').disabled = false;
+  var U = function(){ var ob = readBall(); if(ob && ob.ok){ M.seen = performance.now(); return ob.u; } return null; };
+  var wait = async function(ms){ var t = performance.now(); while(performance.now() - t < ms){ if(M.stop) throw new Error('stop'); U(); if(performance.now() - M.seen > 1500) throw new Error('lost'); await sleep(50); } };
+  var put = function(a){ sendA(clamp(Math.round(a), 60, 120), true); };
+  try{
+    setMsg('#runMsg', '공을 ' + name + ' 끝으로 천천히 보내는 중…', '');
+    var c = lastServoA > 0 ? lastServoA : base;
+    while(c !== base){ c += base > c ? 1 : -1; put(c); await wait(200); }
+    var u = U();
+    if(u == null || Math.abs(u - end) >= 0.08){
+      var ok = false;
+      for(var k = 1; k <= 8 && !ok; k++){
+        put(base + dir * k);
+        var t0 = performance.now(), near = 0;
+        while(performance.now() - t0 < 1500){ await wait(100); u = U(); near = u != null && Math.abs(u - end) < 0.08 ? near + 1 : 0; if(near >= 3){ ok = true; break; } }
+      }
+      if(!ok) throw new Error('공이 ' + name + ' 끝까지 가지 않아요. 공이 걸려 있지 않은지 보세요.');
+    }
+    await wait(500);
+    return true;
+  }catch(e){
+    var msg = e.message === 'stop' ? '멈췄어요.' : e.message === 'lost' ? '공이 화면에서 안 보여 멈췄어요. 공이 트랙 밖으로 나갔는지 보세요.' : e.message;
+    setMsg('#runMsg', msg, e.message === 'stop' ? '' : 'bad');
+    var cc = lastServoA > 0 ? lastServoA : base; while(cc !== base){ cc += base > cc ? 1 : -1; sendA(cc, true); await sleep(150); }
+    return false;
+  }finally{
+    mover = null; $('#runBtn').disabled = !Qs; $('#stopBtn').disabled = true;
+  }
+}
+async function startRun(){
+  if(!Qs || mover) return;
   if(mode === 'real'){
     if(!cam.stream || !detectorReady() || !cam.PL || !cam.PR){ setMsg('#runMsg', '① 준비에서 카메라, 공 찾는 방법, 트랙 양 끝을 먼저 맞춰 주세요.', 'bad'); return; }
     if(!port){ setMsg('#runMsg', 'micro:bit를 먼저 연결하세요.', 'bad'); return; }
   }
   stopRun(true);
+  var from = runFromVal();
+  if(from === 'alt'){ var prev = getRuns(); from = prev.length && prev[prev.length - 1].from === 'left' ? 'right' : 'left'; }
+  if(from !== 'here' && !(await moveToEnd(from))) return;
   var p = Qs.params, acts = [p.aL, p.aC, p.aR], Lm = trackMM() / 1000, r = rng(12345);
-  runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null};
+  runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null, from:from};
   sendA(p.aC, true);
   runner.timer = setInterval(function(){
     var ob = readBall(), now = performance.now() / 1000;
@@ -1316,18 +1363,32 @@ function stopRun(quiet){
   clearInterval(runner.timer);
   var R = runner; runner = null;
   if(R.log.length >= 50){
-    lastRun = {log:R.log, mode:mode, params:Qs ? Qs.params : null};
-    var loops = store.get('loops', []); loops.push({score:R.score || 0, src:Qs ? Qs.source : '', dr:!!(Qs && Qs.params.dr), secs:Math.round(R.log.length / 10), mode:mode});
+    lastRun = {log:R.log, mode:mode, params:Qs ? Qs.params : null, from:R.from};
+    var loops = store.get('loops', []); loops.push({score:R.score || 0, src:Qs ? Qs.source : '', dr:!!(Qs && Qs.params.dr), secs:Math.round(R.log.length / 10), mode:mode, from:R.from});
     store.set('loops', loops.slice(-12)); showLoops();
-    $('#fitBtn').disabled = false;
+    var runs = store.get('runs', []); runs.push({log:R.log.map(function(x){ return [x.u == null ? -1 : Math.round(x.u * 1000) / 1000, x.a]; }), from:R.from, mode:mode});
+    store.set('runs', runs.slice(-6)); showRuns();
   }
   if(Qs) sendA(Qs.params.aC, true);
   $('#runBtn').disabled = !Qs; $('#stopBtn').disabled = true;
   if(!quiet) setMsg('#runMsg', '멈췄어요. 수평 각도로 돌려 두었어요.', '');
 }
 $('#runBtn').addEventListener('click', startRun);
+var FROMN = {left:'왼쪽 끝에서', right:'오른쪽 끝에서', here:''};
+function getRuns(){
+  return store.get('runs', []).filter(function(x){ return x.mode === mode; }).slice(-4).map(function(x){
+    return {from:x.from, log:x.log.map(function(e){ return {u:e[0] < 0 ? null : e[0], a:e[1]}; })};
+  });
+}
+function showRuns(){
+  var R = getRuns(), cnt = {left:0, right:0, here:0};
+  R.forEach(function(x){ cnt[x.from || 'here']++; });
+  $('#runsInfo').textContent = R.length ? '모은 실행 기록 ' + R.length + '개 (왼쪽 끝 출발 ' + cnt.left + ', 오른쪽 끝 출발 ' + cnt.right + ', 지금 자리 ' + cnt.here + '). 고치기는 이 기록을 모두 함께 맞춰요.' : '아직 모은 실행 기록이 없어요. 5초 넘게 실행한 뒤 멈추면 모여요.';
+  $('#fitBtn').disabled = !R.length; $('#runsClear').disabled = !R.length;
+}
 function loopTag(x){
   var t = [];
+  if(x.from && FROMN[x.from]) t.push(FROMN[x.from]);
   if(x.src === 'fitted') t.push('기록으로 고침'); else if(x.src === 'measured') t.push('잰 값');
   if(x.dr) t.push('값 흔들기');
   return t.length ? '(' + t.join(', ') + ')' : '';
@@ -1356,28 +1417,36 @@ function traceErr(par, log, Lm, sgn, keep){
   return keep ? {err:n ? err / n : 1, trace:out} : (n ? err / n : 1);
 }
 async function fitRun(){
-  if(!lastRun) return;
+  var runs = getRuns(); if(!runs.length) return;
   var btn = $('#fitBtn'); btn.disabled = true; $('#fitApply').disabled = true;
-  var log = lastRun.log, Lm = trackMM() / 1000, base = Object.assign({}, SP), sgn = SP.aL > SP.mid ? -1 : 1;
+  var log = runs[runs.length - 1].log, Lm = trackMM() / 1000, base = Object.assign({}, SP), sgn = SP.aL > SP.mid ? -1 : 1;
   var cur = {mid:base.mid, start:base.start, sticky:base.sticky || 1.2, lat:base.lat};
-  var us = log.filter(function(x){ return x.u != null; }).map(function(x){ return x.u; });
-  var spread = us.length ? Math.max.apply(null, us) - Math.min.apply(null, us) : 0;
-  var e0 = traceErr(cur, log, Lm, sgn), best = cur, be = e0, r = rng(Date.now() % 1e6);
+  /* 실행마다 공이 움직인 폭 중 가장 큰 값 (모든 실행에서 공이 거의 안 움직였으면 단서가 적음) */
+  var spread = 0;
+  runs.forEach(function(R){ var us = R.log.filter(function(x){ return x.u != null; }).map(function(x){ return x.u; }); if(us.length) spread = Math.max(spread, Math.max.apply(null, us) - Math.min.apply(null, us)); });
+  /* 실행마다 어긋난 정도를 구해 평균 (긴 실행 하나가 결과를 혼자 정하지 않도록) */
+  var errAll = function(par){ var t = 0; for(var k = 0; k < runs.length; k++) t += traceErr(par, runs[k].log, Lm, sgn); return t / runs.length; };
+  /* 기록이 말해 주지 않는 값은 지금 값에서 멀리 옮기지 않음 (조금 벌점). 공이 붙어 꼼짝 안 한 기록만으로 수평을 크게 옮기는 일을 막음 */
+  var prior = function(c){ return 0.01 * Math.abs(c.mid - cur.mid) + 0.01 * Math.abs(Math.log(c.start / Math.max(0.1, cur.start))) + 0.005 * Math.abs(Math.log(c.sticky / cur.sticky)) + 0.05 * Math.abs(c.lat - cur.lat); };
+  var obj = function(c){ return errAll(c) + prior(c); };
+  var e0 = errAll(cur), best = cur, be = e0, r = rng(Date.now() % 1e6);
   setMsg('#fitText', '찾는 중… 지금 가상 값으로는 실물과 평균 ' + Math.round(e0 * 100) + '% 어긋나요', '');
   var cand = function(c, sc){
     return {mid:c.mid + (r() - 0.5) * 3 * sc, start:clamp(c.start * Math.exp((r() - 0.5) * 2.4 * sc), 0.1, 4), sticky:clamp(c.sticky * Math.exp((r() - 0.5) * 2.4 * sc), 1, 10), lat:clamp(c.lat + (r() - 0.5) * 0.3 * sc, 0.02, 0.4)};
   };
-  for(var i = 0; i < 600; i++){
-    var sc = i < 300 ? 1 : 0.35 * (1 - (i - 300) / 330), c = cand(i < 300 ? cur : best, sc), e = traceErr(c, log, Lm, sgn);
+  var NC = runs.length > 2 ? 400 : 600, H1 = NC / 2, tLast = performance.now();
+  for(var i = 0; i < NC; i++){
+    var sc = i < H1 ? 1 : 0.35 * (1 - (i - H1) / (H1 * 1.1)), c = cand(i < H1 ? cur : best, sc), e = obj(c);
     if(e < be){ be = e; best = c; }
-    if(i % 40 === 39){ setMsg('#fitText', '찾는 중… ' + (i + 1) + '/600가지 시험, 지금까지 가장 비슷한 값: 평균 ' + Math.round(be * 100) + '% 어긋남', ''); await nextFrame(); }
+    if(performance.now() - tLast > 120){ tLast = performance.now(); setMsg('#fitText', '실행 기록 ' + runs.length + '개로 찾는 중… ' + (i + 1) + '/' + NC + '가지 시험, 지금까지 가장 비슷한 값: 평균 ' + Math.round(be * 100) + '% 어긋남', ''); await sleep(0); }
   }
   best.mid = Math.round(best.mid * 10) / 10; best.start = Math.round(best.start * 10) / 10; best.sticky = Math.round(best.sticky * 10) / 10; best.lat = Math.round(best.lat * 100) / 100;
   fitRes = best;
-  var A0 = traceErr(cur, log, Lm, sgn, true), A1 = traceErr(best, log, Lm, sgn, true);
+  var A0 = traceErr(cur, log, Lm, sgn, true), A1 = traceErr(best, log, Lm, sgn, true), E0 = errAll(cur), E1 = errAll(best);
   drawFit(log, A0.trace, A1.trace);
-  setMsg('#fitText', '고친 값: 실제 수평 ' + best.mid + '°, 출발 저항 ' + best.start + '°, 끈적임 ' + best.sticky + ', 지연 ' + best.lat.toFixed(2) + '초. 실물과 어긋난 정도 ' + Math.round(A0.err * 100) + '% → ' + Math.round(A1.err * 100) + '%. ' +
-    (spread < 0.25 ? '다만 이번 실행에서 공이 거의 움직이지 않아 단서가 적어요. 다시 학습할 때 각도를 넓혀요. ' : '') + '[고친 값으로 다시 학습]을 누르세요.', A1.err < A0.err && spread >= 0.25 ? 'ok' : 'warn');
+  var per = runs.map(function(R, k){ return (k + 1) + '번 기록' + (FROMN[R.from] ? '(' + FROMN[R.from].replace('에서', ' 출발') + ')' : '') + ' ' + Math.round(traceErr(cur, R.log, Lm, sgn) * 100) + '% → ' + Math.round(traceErr(best, R.log, Lm, sgn) * 100) + '%'; }).join(', ');
+  setMsg('#fitText', '고친 값: 실제 수평 ' + best.mid + '°, 출발 저항 ' + best.start + '°, 끈적임 ' + best.sticky + ', 지연 ' + best.lat.toFixed(2) + '초. 실행 기록 ' + runs.length + '개와 어긋난 정도 평균 ' + Math.round(E0 * 100) + '% → ' + Math.round(E1 * 100) + '%' + (runs.length > 1 ? ' (' + per + ')' : '') + '. 그래프는 마지막 실행이에요. ' +
+    (spread < 0.25 ? '다만 공이 거의 움직이지 않은 기록이라 단서가 적어요. 다시 학습할 때 각도를 넓혀요. ' : '') + '[고친 값으로 다시 학습]을 누르세요.', E1 < E0 && spread >= 0.25 ? 'ok' : 'warn');
   btn.disabled = false; $('#fitApply').disabled = false;
 }
 function drawFit(log, before, after){
@@ -1400,6 +1469,7 @@ function drawFit(log, before, after){
   g.fillStyle = '#1b2230'; g.fillText('━ 실물', x0 + 4, Hh - 22); g.fillStyle = '#5d6677'; g.fillText('┅ 고치기 전 가상', x0 + 70, Hh - 22); g.fillStyle = '#2f6fed'; g.fillText('━ 고친 가상', x0 + 190, Hh - 22);
 }
 $('#fitBtn').addEventListener('click', fitRun);
+$('#runsClear').addEventListener('click', function(){ store.set('runs', store.get('runs', []).filter(function(x){ return x.mode !== mode; })); showRuns(); $('#fitApply').disabled = true; setMsg('#fitText', '모은 실행 기록을 지웠어요. 공을 바꾸거나 트랙을 다시 맞췄을 때 지우세요.', ''); });
 $('#fitApply').addEventListener('click', function(){
   if(!fitRes) return;
   var sp = Object.assign({}, SP, fitRes), old = [SP.aL, SP.aC, SP.aR];
@@ -1417,7 +1487,7 @@ $('#fitApply').addEventListener('click', function(){
   showTab('sim'); setMsg('#spMsg', '실행 기록으로 고친 값이 들어갔어요.' + chg + ' 다시 학습하는 중이에요.', 'ok');
   train().then(function(){ setMsg('#spMsg', '다시 학습했어요.' + chg + ' ③ 실물 실행에서 [시작]을 눌러 나아졌는지 보세요.', 'ok'); });
 });
-$('#stopBtn').addEventListener('click', function(){ stopRun(); });
+$('#stopBtn').addEventListener('click', function(){ if(mover){ mover.stop = true; return; } stopRun(); });
 
 /* ---------- ④ 실물 재기 ---------- */
 var meas = {A:90, armed:false, u0:null, t0:0, back:null};
@@ -1607,7 +1677,7 @@ $('#resetAll').addEventListener('click', function(){
   if(Date.now() - resetArm > 4000){ resetArm = Date.now(); this.textContent = '정말 지울까요? 한 번 더 누르세요'; var b = this; setTimeout(function(){ if(Date.now() - resetArm >= 4000) b.textContent = '모두 초기화'; }, 4100); return; }
   if(autoM) autoM.stop = true;
   stopRun(true); stopPlay();
-  ['Q', 'sim', 'simSource', 'meas', 'level', 'color', 'bg', 'endL', 'endR', 'detect', 'hidden', 'loops', 'curve'].forEach(function(k){ try{ localStorage.removeItem('pairl.' + k); }catch(e){} });
+  ['Q', 'sim', 'simSource', 'meas', 'level', 'color', 'bg', 'endL', 'endR', 'detect', 'hidden', 'loops', 'curve', 'runs'].forEach(function(k){ try{ localStorage.removeItem('pairl.' + k); }catch(e){} });
   location.reload();
 });
 $('#autoStop').addEventListener('click', function(){ if(autoM) autoM.stop = true; });
@@ -1696,8 +1766,8 @@ function setMode(m){
   $('#cv').setAttribute('aria-label', pr ? '연습용 가상 실물 트랙의 옆모습. 공이 좌우로 굴러간다.' : '웹캠 화면. 찾은 공과 트랙 양 끝, 가운데 칸이 표시된다.');
   if(!pr && !cam.stream){ ctx.fillStyle = '#0f141c'; ctx.fillRect(0, 0, cv.width, cv.height); }
   lastServoA = -1; $('#angText').textContent = '서보: —';
-  lastRun = null; fitRes = null; $('#fitBtn').disabled = true; $('#fitApply').disabled = true; $('#fitCv').hidden = true; setMsg('#fitText', '', '');
-  if(typeof showLoops === 'function') showLoops();
+  lastRun = null; fitRes = null; $('#fitApply').disabled = true; $('#fitCv').hidden = true; setMsg('#fitText', '', '');
+  if(typeof showLoops === 'function'){ showLoops(); showRuns(); }
   updateChips();
 }
 $('#modePractice').addEventListener('click', function(){ if(mode !== 'practice') setMode('practice'); });
@@ -1731,13 +1801,13 @@ $('#vMirror').checked = !!view.mirror; $('#vFlip').checked = !!view.flipV;
 showColor(); showDetect(); showEnds(); showMeasA();
 renderQ($('#qtable'), Qs ? Qs.q : null, -1);
 (function(){ var cv = store.get('curve', null); if(cv && cv.c) drawCurve(cv.c, cv.N, cv.PER, cv.best); else drawCurve([], 2000, 100, -1); })();
-showLoops();
+showLoops(); showRuns();
 setMode(mode === 'real' ? 'real' : 'practice');
 updateRealInfo(); drawSimIdle();
 setInterval(watchTick, 50);
 requestAnimationFrame(practiceLoop);
 /* 검사용 */
-window.__rl = {traceErr:traceErr, get lastRun(){ return lastRun; }, get fitRes(){ return fitRes; }, findBlobs:findBlobs, rgb2hsv:rgb2hsv, get pworld(){ return pworld; }, get HID(){ return HID; }, get Qs(){ return Qs; }, get SP(){ return SP; }, get cam(){ return cam; }, get view(){ return view; }, stateOf:stateOf};
+window.__rl = {getRuns:getRuns, traceErr:traceErr, get lastRun(){ return lastRun; }, get fitRes(){ return fitRes; }, findBlobs:findBlobs, rgb2hsv:rgb2hsv, get pworld(){ return pworld; }, get HID(){ return HID; }, get Qs(){ return Qs; }, get SP(){ return SP; }, get cam(){ return cam; }, get view(){ return view; }, stateOf:stateOf};
 })();
 </script>
 </body>
