@@ -8,7 +8,8 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || req.mode !== "navigate") return;
   e.respondWith(
-    fetch(req)
+    // GitHub Pages는 HTML을 10분 동안 캐시하라고 알려 줌 → 매번 서버에 바뀌었는지 물어봄(안 바뀌었으면 304로 가볍게 끝남)
+    fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put("./", copy)); }
         return res;
