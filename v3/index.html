@@ -490,9 +490,16 @@ var lostTimer = null, lostCount = 0, reconnecting = false;
 async function mbConnect(){
   if(!('serial' in navigator)){ setMsg('#connText', '이 화면에서는 micro:bit를 연결할 수 없어요. https 주소에서 Chrome이나 Edge로 열어 주세요.', 'bad'); mbLog('이 브라우저는 micro:bit 연결을 지원하지 않아요.'); return; }
   if(port){ await mbDisconnect(); stopReconnect(); mbLog('micro:bit 연결 끊음'); return; }
-  var p;
-  try{ p = await navigator.serial.requestPort({filters:[{usbVendorId:0x0d28}]}); }
-  catch(e){ if(e && e.name !== 'NotFoundError') mbLog('연결을 시작할 수 없어요: ' + e.message); return; }
+  var p = null;
+  /* 이 사이트에서 전에 허락한 micro:bit가 하나만 꽂혀 있으면 고르는 창 없이 바로 씀 */
+  try{
+    var ok = (await navigator.serial.getPorts()).filter(function(q){ try{ return q.getInfo().usbVendorId === 0x0d28; }catch(e){ return false; } });
+    if(ok.length === 1) p = ok[0];
+  }catch(e){}
+  if(!p){
+    try{ p = await navigator.serial.requestPort({filters:[{usbVendorId:0x0d28}]}); }
+    catch(e){ if(e && e.name !== 'NotFoundError') mbLog('연결을 시작할 수 없어요: ' + e.message); return; }
+  }
   try{ await p.open({baudRate:115200}); }
   catch(e){ mbLog('포트를 열 수 없어요. 다른 탭(MakeCode, v2 웹앱)에서 쓰고 있으면 닫고 다시 시도하세요.', 'lost'); return; }
   port = p; writer = port.writable.getWriter();
