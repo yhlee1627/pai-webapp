@@ -1251,19 +1251,29 @@ async function measureLatency(){
 }
 $('#latBtn').addEventListener('click', measureLatency);
 function measVals(){ return {aL:parseFloat($('#m_aL').value), aR:parseFloat($('#m_aR').value), lat:parseFloat($('#m_lat').value)}; }
+/* 잰 값 → 가상 트랙 값. 공이 아주 잘 굴러 두 출발 각도가 3°보다 가까우면, 서보 데드밴드 때문에 딱 그 각도로는
+   공을 확실히 못 밀어서 양쪽을 1°씩 더 기울여 씀 (12/17 실물: 98·97 → 99·96, 시뮬레이션 0.45 → 0.93~0.99) */
+function measToSP(m){
+  var mid = (m.aL + m.aR) / 2, gap = Math.abs(m.aL - m.aR), wide = gap < 3 ? 1 : 0;
+  var aL = m.aL + (m.aL > mid ? wide : -wide), aR = m.aR + (m.aR > mid ? wide : -wide);
+  var aC = Math.round(mid); if(aC === aL || aC === aR) aC = Math.floor(mid);
+  var lat = isFinite(m.lat) ? Math.max(0.08, m.lat) : SP.lat;
+  return {sp:{aL:aL, aR:aR, aC:aC, mid:mid, start:Math.round(Math.max(0.2, gap / 2 - 0.5 - 0.36) * 10) / 10, lat:lat, ball:SP.ball}, wide:wide,
+          latFloor:isFinite(m.lat) && m.lat < 0.08};
+}
 function showSummary(){
   var m = measVals();
   if(!isFinite(m.aL) || !isFinite(m.aR)){ $('#mSummary').textContent = '왼쪽, 오른쪽 출발 각도를 둘 다 재야 넣을 수 있어요.'; return; }
   if(m.aL === m.aR){ $('#mSummary').textContent = '두 각도가 같아요. 다시 재 보세요.'; return; }
-  var mid = (m.aL + m.aR) / 2, start = Math.max(0.2, Math.abs(m.aL - mid) - 0.5 - 0.36);
-  $('#mSummary').textContent = '넣을 값: 왼쪽으로 A' + m.aL + ', 오른쪽으로 A' + m.aR + ', 수평 A' + Math.round(mid) + ', 실제 수평 ' + mid + '°, 구르기 시작 약 ' + start.toFixed(1) + '°, 지연 ' + (isFinite(m.lat) ? m.lat.toFixed(2) + '초' : '(안 잼, 지금 값 유지)');
+  var c = measToSP(m), sp = c.sp;
+  $('#mSummary').textContent = '넣을 값: 왼쪽으로 A' + sp.aL + ', 오른쪽으로 A' + sp.aR + ', 수평 A' + sp.aC + ', 실제 수평 ' + sp.mid + '°, 구르기 시작 약 ' + sp.start.toFixed(1) + '°, 지연 ' + (isFinite(m.lat) ? sp.lat.toFixed(2) + '초' : '(안 잼, 지금 값 유지)') +
+    (c.wide ? '. 두 출발 각도가 너무 가까워(공이 아주 잘 굴러요) 왼쪽, 오른쪽을 1°씩 더 기울여 밀어요.' : '') +
+    (c.latFloor ? ' 잰 지연이 너무 작아 0.08초로 잡았어요.' : '');
 }
 $('#applyBtn').addEventListener('click', function(){
   var m = measVals();
   if(!isFinite(m.aL) || !isFinite(m.aR) || m.aL === m.aR){ setMsg('#applyMsg', '왼쪽, 오른쪽 출발 각도를 먼저 재 주세요.', 'bad'); return; }
-  var mid = (m.aL + m.aR) / 2;
-  var sp = {aL:m.aL, aR:m.aR, aC:Math.round(mid), mid:mid, start:Math.round(Math.max(0.2, Math.abs(m.aL - mid) - 0.5 - 0.36) * 10) / 10,
-            lat:isFinite(m.lat) ? m.lat : SP.lat, ball:SP.ball};
+  var sp = measToSP(m).sp;
   var err = validSP(sp); if(err){ setMsg('#applyMsg', err, 'bad'); return; }
   SP = sp; spSource = 'measured'; store.set('sim', SP); store.set('simSource', spSource);
   fillSP(); updateChips(); drawSimIdle();
