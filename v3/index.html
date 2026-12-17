@@ -1495,48 +1495,65 @@ async function autoMeasure(){
     if(!cam.stream || !detectorReady() || !cam.PL || !cam.PR){ autoSay('① 준비에서 카메라, 공 찾는 방법, 트랙 양 끝을 먼저 맞춰 주세요.', 'bad'); return; }
   }
   stopRun(true); if(meas.back){ clearTimeout(meas.back); meas.back = null; } meas.armed = false;
-  var A = autoM = {stop:false};
+  var A = autoM = {stop:false, seen:performance.now()};
   $('#autoMeas').disabled = true; $('#autoStop').disabled = false;
-  var U = function(){ var ob = readBall(); return ob && ob.ok ? ob.u : null; };
-  var wait = async function(ms){ var t = performance.now(); while(performance.now() - t < ms){ if(A.stop) throw new Error('stop'); await sleep(50); } };
-  var go = async function(a, ms){ sendA(clamp(a, 50, 130), true); $('#mAng').textContent = 'A' + clamp(Math.round(a), 50, 130); await wait(ms); };
-  /* 각도를 dir(±1)로 1°씩 바꾸며 공이 want(−1 왼쪽, +1 오른쪽)로 움직이기 시작할 때까지 */
-  var sweep = async function(from, dir, want, label){
-    for(var k = 0; k <= 24; k++){
-      var a = from + k * dir, u0 = U();
-      autoSay(label + ': A' + a + '에서 공이 구르는지 보는 중…');
-      sendA(clamp(a, 50, 130), true); $('#mAng').textContent = 'A' + a;
+  var U = function(){ var ob = readBall(); if(ob && ob.ok){ A.seen = performance.now(); return ob.u; } return null; };
+  /* 공이 1.5초 넘게 안 보이면 (트랙 밖으로 나갔거나 가려짐) 바로 멈춤 */
+  var wait = async function(ms){ var t = performance.now(); while(performance.now() - t < ms){ if(A.stop) throw new Error('stop'); U(); if(performance.now() - A.seen > 1500) throw new Error('lost'); await sleep(50); } };
+  var cur = function(){ return lastServoA > 0 ? lastServoA : idleA(); };
+  var put = function(a){ a = clamp(Math.round(a), 60, 120); sendA(a, true); $('#mAng').textContent = 'A' + a; return a; };
+  /* 각도는 언제나 1°씩 천천히 바꿈 (한 번에 크게 바꾸면 공이 튀어 나감) */
+  var ramp = async function(a, ms){ a = clamp(Math.round(a), 60, 120); var c = cur(); while(c !== a){ c += a > c ? 1 : -1; put(c); await wait(ms || 200); } };
+  var base0 = idleA(), LIM = 14;
+  /* 각도를 dir(±1)로 1°씩 바꾸며 공이 want(−1 왼쪽, +1 오른쪽)로 움직이기 시작할 때까지. 출발하면 그 각도를 그대로 두고 끝까지 가는 시간을 잼 */
+  var sweep = async function(dir, want, label){
+    var a = cur();
+    for(var k = 0; k <= 16; k++){
+      if(k > 0) a = put(a + dir);
+      if(Math.abs(a - base0) > LIM) throw new Error('수평에서 ' + LIM + '° 넘게 기울여도 공이 ' + (want < 0 ? '왼쪽' : '오른쪽') + '으로 안 굴러요. 공이 걸려 있지 않은지 보세요.');
+      var u0 = U(); autoSay(label + ': A' + a + '에서 공이 구르는지 보는 중…');
       var t0 = performance.now();
       while(performance.now() - t0 < 1300){
         await wait(80); var u = U();
         if(u != null && u0 != null && (u - u0) * want > 0.12){
-          /* 출발! 반대쪽 끝까지 굴러가는 시간을 잼 (4초 안에 못 가면 '잘 멈추는 공') */
           var end = want < 0 ? 0 : 1, t1 = performance.now(), reached = false, uu = u;
-          while(performance.now() - t1 < 4000){ await wait(60); uu = U(); if(uu != null && Math.abs(uu - end) < 0.1){ reached = true; break; } }
-          return {a:a, du:Math.abs((uu == null ? u : uu) - u0), tt:(performance.now() - t0) / 1000, reached:reached};
+          while(performance.now() - t1 < 4000){ await wait(60); var v = U(); if(v != null) uu = v; if(Math.abs(uu - end) < 0.1){ reached = true; break; } }
+          var res = {a:a, du:Math.abs(uu - u0), tt:(performance.now() - t0) / 1000, reached:reached};
+          /* 중간에 멈췄으면 1°씩 조금 더 기울여 끝까지 보냄 (최대 3°) */
+          for(var e = 0; e < 3 && Math.abs(uu - end) >= 0.12; e++){ put(cur() + dir); await wait(1200); var w2 = U(); if(w2 != null) uu = w2; }
+          return res;
         }
       }
     }
     throw new Error('공이 굴러가지 않아요. 트랙이 끝까지 기울어지는지, 공이 걸려 있지 않은지 보세요.');
   };
   try{
-    var base = idleA();
-    autoSay('방향 찾는 중: 각도를 키우면 공이 어느 쪽으로 구르는지 봐요…');
-    await go(base, 1200); var u0 = U();
-    await go(base + 8, 2200); var u1 = U(), sL = 0;
-    if(u0 != null && u1 != null && u1 < u0 - 0.1) sL = 1; else if(u0 != null && u1 != null && u1 > u0 + 0.1) sL = -1;
-    else { await go(base - 8, 2200); var u2 = U(); if(u1 != null && u2 != null && u2 > u1 + 0.1) sL = 1; else if(u1 != null && u2 != null && u2 < u1 - 0.1) sL = -1; }
-    if(!sL) throw new Error('8° 기울여도 공이 안 움직여요. 공이 화면에서 잘 찾아지는지, 트랙 양 끝 기록이 맞는지 보세요.');
+    autoSay('수평 각도(A' + base0 + ')로 천천히 돌아가는 중…');
+    await ramp(base0); await wait(1500);
+    /* 방향 찾기: 1°씩 기울이다 공이 움직이면 멈춤 */
+    var sL = 0, u0 = U();
+    for(var side = 1; side >= -1 && !sL; side -= 2){
+      for(var d = 1; d <= 12 && !sL; d++){
+        autoSay('방향 찾는 중: A' + (base0 + side * d) + '에서 공이 어느 쪽으로 구르는지 봐요…');
+        put(base0 + side * d); await wait(700); var u1 = U();
+        if(u0 != null && u1 != null && Math.abs(u1 - u0) > 0.1) sL = (u1 < u0 ? 1 : -1) * side;
+      }
+      if(!sL){ await ramp(base0); await wait(800); u0 = U(); }
+    }
+    if(!sL) throw new Error('양쪽으로 12°씩 기울여도 공이 안 움직여요. 공이 화면에서 잘 찾아지는지, 트랙 양 끝 기록이 맞는지 보세요.');
+    /* 공이 다 굴러가 끝에 닿을 때까지 그 각도로 기다림 */
+    await wait(2500);
     var Ls = [], Rs = [];
     for(var round = 1; round <= 2; round++){
-      autoSay(round + '/2번째: 공을 오른쪽 끝으로 보내는 중…');
-      await go(base - 10 * sL, 2500);
-      var l = await sweep(base - 6 * sL, sL, -1, round + '/2번째 왼쪽으로 처음 구르는 각도');
-      Ls.push(l); base = l.a - sL;
-      autoSay(round + '/2번째: 공을 왼쪽 끝으로 보내는 중…');
-      await go(l.a + 2 * sL, 1800);
-      var r = await sweep(l.a, -sL, 1, round + '/2번째 오른쪽으로 처음 구르는 각도');
-      Rs.push(r); base = Math.round((l.a + r.a) / 2);
+      /* 공이 지금 있는 끝의 반대쪽부터 잼: 공이 왼쪽 끝(u 작음)에 있으면 오른쪽으로 구르는 각도부터 */
+      var uNow = U(), leftFirst = uNow != null && uNow > 0.5;
+      if(leftFirst){
+        Ls.push(await sweep(sL, -1, round + '/2번째 왼쪽으로 처음 구르는 각도'));
+        Rs.push(await sweep(-sL, 1, round + '/2번째 오른쪽으로 처음 구르는 각도'));
+      } else {
+        Rs.push(await sweep(-sL, 1, round + '/2번째 오른쪽으로 처음 구르는 각도'));
+        Ls.push(await sweep(sL, -1, round + '/2번째 왼쪽으로 처음 구르는 각도'));
+      }
     }
     /* 양쪽 모두 더 많이 기울여야 했던 쪽(바깥쪽)을 씀 */
     var aL = sL > 0 ? Math.max(Ls[0].a, Ls[1].a) : Math.min(Ls[0].a, Ls[1].a);
@@ -1554,12 +1571,13 @@ async function autoMeasure(){
     var sticky = slow || !st.length ? 1.2 : Math.round(median(st) * 10) / 10;
     $('#m_aL').value = aL; $('#m_aR').value = aR; $('#m_sticky').value = sticky; saveMeas();
     if(mode === 'real') store.set('level', Math.round(mid));
-    await go(idleA(), 300); meas.A = idleA(); showMeasA();
-    autoSay('끝! 왼쪽으로 A' + Ls.map(function(x){ return x.a; }).join('·') + ', 오른쪽으로 A' + Rs.map(function(x){ return x.a; }).join('·') + ' → 실제 수평 약 A' + mid + ', 끈적임 ' + sticky.toFixed(1) +
+    await ramp(idleA()); meas.A = idleA(); showMeasA();
+    autoSay('끝! 왼쪽으로 A' + Ls.map(function(x){ return x.a; }).join(', ') + ', 오른쪽으로 A' + Rs.map(function(x){ return x.a; }).join(', ') + ' → 실제 수평 약 A' + mid + ', 끈적임 ' + sticky.toFixed(1) +
       (slow ? '(한번 굴러도 잘 멈추는 공)' : sticky >= 3 ? '(한번 구르면 잘 안 멈추는 공)' : '') + '. 이제 지연을 재고 [잰 값을 가상에 넣기]를 누르세요.', 'ok');
   }catch(e){
-    if(e && e.message === 'stop') autoSay('멈췄어요.', ''); else autoSay(e && e.message ? e.message : '재기에 실패했어요.', 'bad');
-    sendA(idleA(), true);
+    var msg = e && e.message === 'stop' ? '멈췄어요.' : e && e.message === 'lost' ? '공이 화면에서 안 보여 멈췄어요. 공이 트랙 밖으로 나갔으면 다시 올리고 [자동으로 재기]를 누르세요.' : e && e.message ? e.message : '재기에 실패했어요.';
+    autoSay(msg, e && e.message === 'stop' ? '' : 'bad');
+    (async function(){ var c = lastServoA > 0 ? lastServoA : idleA(), t = idleA(); while(c !== t){ c += t > c ? 1 : -1; sendA(c, true); await sleep(150); } $('#mAng').textContent = 'A' + t; })();
   }finally{
     autoM = null; $('#autoMeas').disabled = false; $('#autoStop').disabled = true;
   }
