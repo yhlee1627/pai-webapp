@@ -136,6 +136,9 @@
   .focusCtl button{border:none;background:none;color:#fff;font-size:0.8125rem;font-weight:600;height:1.75rem;padding:0 0.5rem;border-radius:0.25rem;cursor:pointer;white-space:nowrap}
   .focusCtl button:hover:not(:disabled){background:rgba(255,255,255,.18)}
   .focusCtl button:disabled{opacity:.5;cursor:default}
+  .focusCtl.fixed{padding-left:0.5rem}
+  .focusCtl.fixed #focusDist, .focusCtl.fixed #btnFocusAuto{display:none}
+  .focusCtl #btnFocusNo{font-weight:500;color:#DCE3F2}
   .videoBox .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#A3AEC6;font-size:0.875rem;text-align:center;padding:1.25rem}
   .shot{width:100%;max-height:11.25rem;object-fit:contain;background:var(--screen);display:none}
   .aiShot{position:absolute;right:0.5rem;bottom:0.5rem;width:30%;margin:0;border:2px solid #fff;border-radius:0.25rem;overflow:hidden;
@@ -406,7 +409,7 @@
           <button id="zoomOut" aria-label="축소" title="축소">−</button><button id="zoomVal" title="누르면 원래 크기로">1×</button><button id="zoomIn" aria-label="확대" title="확대">+</button><span class="zHint">끌어서 옮기기</span>
         </div>
         <div class="focusCtl hidden" id="focusCtl" title="이 카메라는 웹앱에서 초점을 바꿀 수 있어요">
-          <span class="fLbl">초점</span><input type="range" id="focusDist" aria-label="초점 거리"><button id="btnFocusAuto" title="초점을 여러 곳으로 옮겨 보며 가장 선명한 곳을 찾아요">자동 맞춤</button>
+          <span class="fLbl">초점</span><input type="range" id="focusDist" aria-label="초점 거리"><button id="btnFocusAuto" title="초점을 여러 곳으로 옮겨 보며 가장 선명한 곳을 찾아요">자동 맞춤</button><button id="btnFocusNo" class="hidden" title="누르면 초점을 맞추는 방법이 보여요">고정 초점 카메라 ⓘ</button>
         </div>
         <div class="placeholder" id="camPlaceholder">카메라가 꺼져 있어요<br>위의 '카메라 켜기'를 누르세요</div>
         <figure class="aiShot hidden" id="aiShot" title="AI가 마지막으로 본 사진이에요. 누르면 크게 보여요">
@@ -1101,12 +1104,12 @@ basic.showIcon(IconNames.Yes)`;
 
   // ---------- 알림 ----------
   let toastTimer = null;
-  function toast(msg, kind) {
+  function toast(msg, kind, ms) {
     const t = $("#toast");
     t.textContent = msg;
     t.className = "toast show" + (kind ? " " + kind : "");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.className = "toast"; }, kind === "bad" ? 5000 : 2600);
+    toastTimer = setTimeout(() => { t.className = "toast"; }, ms || (kind === "bad" ? 5000 : 2600));
   }
 
   function setChip(id, on, text, warn) {
@@ -1424,10 +1427,13 @@ basic.showIcon(IconNames.Yes)`;
   }
   async function setupFocus() {
     const box = $("#focusCtl"); box.classList.add("hidden");
-    const t = camTrack(); if (!t || !t.getCapabilities) return;
-    let cap = {}; try { cap = t.getCapabilities() || {}; } catch (e) {}
+    const t = camTrack(); if (!t) return;
+    let cap = {}; try { cap = (t.getCapabilities && t.getCapabilities()) || {}; } catch (e) {}
     const fd = cap.focusDistance, modes = cap.focusMode || [];
-    if (!fd || !(fd.max > fd.min) || (modes.length && !modes.includes("manual"))) return;
+    const ok = !!fd && fd.max > fd.min && (!modes.length || modes.includes("manual"));
+    box.classList.toggle("fixed", !ok); $("#btnFocusNo").classList.toggle("hidden", ok);
+    box.title = ok ? "이 카메라는 웹앱에서 초점을 바꿀 수 있어요" : "이 카메라는 초점이 고정돼 있어 웹앱에서 바꿀 수 없어요";
+    if (!ok) { box.classList.remove("hidden"); return; }
     const r = $("#focusDist");
     r.min = fd.min; r.max = fd.max; r.step = fd.step > 0 ? fd.step : (fd.max - fd.min) / 100;
     const saved = store.get(FOCUS_KEY, {})[camKey(t)];
@@ -3000,6 +3006,7 @@ basic.showIcon(IconNames.Yes)`;
   $("#focusDist").addEventListener("input", (e) => { if (!focusBusy) setFocus(Number(e.target.value)); });
   $("#focusDist").addEventListener("change", (e) => { if (!focusBusy) saveFocus(Number(e.target.value)); });
   $("#btnFocusAuto").addEventListener("click", autoFocus);
+  $("#btnFocusNo").addEventListener("click", () => toast("이 카메라는 초점이 고정돼 있어 웹앱에서 바꿀 수 없어요. 렌즈 둘레를 잡고 화면을 보며 시계 반대 방향으로 조금씩 돌리거나(가까운 곳에 맞음), 카메라를 더 높이 두거나, 접사 렌즈·돋보기를 앞에 대 보세요. 조금 흐려도 규칙·학습 모델·시연은 대개 잘 돼요.", "", 10000));
   $("#mirror").addEventListener("change", (e) => { settings.mirror = e.target.checked; applyMirror(); saveSettings(true); });
   $("#autoReturn").addEventListener("change", (e) => { settings.autoReturn = e.target.checked; saveSettings(true); });
   $("#returnDelay").addEventListener("change", (e) => { settings.returnDelay = Number(e.target.value) || 1.5; saveSettings(true); });
