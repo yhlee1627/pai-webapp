@@ -402,6 +402,7 @@
         <button class="btn sm" id="btnCam">카메라 켜기</button>
         <select id="camSelect" title="카메라를 고르면 다음에도 이 카메라가 먼저 켜져요" class="hidden"></select>
         <label class="toggle" title="미리보기와 VLM에게 보내는 사진이 함께 뒤집혀요"><input type="checkbox" id="mirror"> 좌우 반전</label>
+        <label class="toggle" title="노트북 카메라에 거울을 달아 책상을 비출 때 켜요. 미리보기와 VLM에게 보내는 사진이 함께 뒤집혀요"><input type="checkbox" id="flipV"> 상하 반전</label>
       </div>
       <div class="videoBox">
         <video id="video" playsinline muted></video>
@@ -983,7 +984,7 @@
   const DEFAULTS = {
     mode: "class", proxyUrl: RELAY_URL, classCode: "", model: DEFAULT_MODEL,
     imgSize: 768, minInterval: 2, maxCalls: 100,
-    mirror: false, autoSend: true, recManual: true, condition: "",
+    mirror: false, flipV: false, autoSend: true, recManual: true, condition: "",
     autoReturn: true, returnDelay: 1.5, servoPin: "P1",
     ruleLeft: "#e53935", ruleRight: "#1e63d6", ruleTol: 20, ruleMin: 60,
     tmUrl: "", tmThreshold: 60, tmFlip: true, tmMaps: {},
@@ -1413,6 +1414,11 @@ basic.showIcon(IconNames.Yes)`;
   }
 
   function applyMirror() { applyView(); }
+  // 캔버스에 그릴 때도 미리보기와 같은 방향으로 (좌우·상하 반전)
+  function flipCtx(ctx, w, h) {
+    if (settings.mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+    if (settings.flipV) { ctx.translate(0, h); ctx.scale(1, -1); }
+  }
 
   // ---------- 초점: 카메라에 초점 모터가 있고 브라우저가 조절을 열어 줄 때만 보임 ----------
   // 초점이 고정된 값싼 웹캠은 소프트웨어로 초점을 바꿀 수 없음 (렌즈를 직접 돌려야 함)
@@ -1510,7 +1516,7 @@ basic.showIcon(IconNames.Yes)`;
   }
   function applyView() {
     const vw = video.videoWidth, vh = video.videoHeight, zoomed = view.z > 1;
-    let t = settings.mirror ? "scaleX(-1)" : "";
+    let t = (settings.mirror ? "scaleX(-1) " : "") + (settings.flipV ? "scaleY(-1)" : "");
     if (zoomed && vw && vh && video.clientWidth) {
       const r = viewRect(), k = Math.min(video.clientWidth / vw, video.clientHeight / vh);
       view.cx = (r.sx + r.sw / 2) / vw; view.cy = (r.sy + r.sh / 2) / vh;   // 끝을 넘지 않게 맞춘 위치
@@ -1543,7 +1549,7 @@ basic.showIcon(IconNames.Yes)`;
     if (!pan || e.pointerId !== pan.id) return;
     const vw = video.videoWidth, vh = video.videoHeight, k = Math.min(video.clientWidth / vw, video.clientHeight / vh);
     const dx = (e.clientX - pan.x) / view.z / (vw * k), dy = (e.clientY - pan.y) / view.z / (vh * k);
-    view.cx = pan.cx + (settings.mirror ? dx : -dx); view.cy = pan.cy - dy;
+    view.cx = pan.cx + (settings.mirror ? dx : -dx); view.cy = pan.cy + (settings.flipV ? dy : -dy);
     applyView();
   });
   const endPan = () => { if (!pan) return; pan = null; vbox.classList.remove("panning"); saveView(); };
@@ -1562,7 +1568,7 @@ basic.showIcon(IconNames.Yes)`;
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     const ctx = c.getContext("2d");
-    if (settings.mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+    flipCtx(ctx, w, h);
     ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, w, h);
     const dataUrl = c.toDataURL("image/jpeg", 0.8);
     return { dataUrl, b64: dataUrl.split(",")[1] };
@@ -1705,7 +1711,7 @@ basic.showIcon(IconNames.Yes)`;
     const cv = $("#ruleView"), W = cv.width, H = cv.height;
     const ctx = cv.getContext("2d", { willReadFrequently: true });
     ctx.save();
-    if (settings.mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    flipCtx(ctx, W, H);
     const r = viewRect();
     ctx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, W, H);
     ctx.restore();
@@ -2446,7 +2452,7 @@ basic.showIcon(IconNames.Yes)`;
     for (let i = 0; i < d.length; i += 4) feat.push(d[i], d[i + 1], d[i + 2]);
     const tc = document.createElement("canvas"); tc.width = 160; tc.height = 120;
     const tx = tc.getContext("2d");
-    if (settings.mirror) { tx.translate(160, 0); tx.scale(-1, 1); }
+    flipCtx(tx, 160, 120);
     tx.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, 160, 120);
     return { feat, thumb: tc.toDataURL("image/jpeg", 0.7) };
   }
@@ -2716,6 +2722,7 @@ basic.showIcon(IconNames.Yes)`;
     $("#saveKey").checked = !!savedKey || !getApiKey();   // 키가 아직 없으면 저장이 기본 (VLM 탭 칸과 같게)
     $("#apiKey").value = getApiKey() ? "••••••••" : "";
     $("#mirror").checked = !!settings.mirror;
+    $("#flipV").checked = !!settings.flipV;
     $("#recManual").checked = settings.recManual !== false;
     $("#condition").value = store.sget("pai2.condition") || "";
     markCond();
@@ -3008,6 +3015,7 @@ basic.showIcon(IconNames.Yes)`;
   $("#btnFocusAuto").addEventListener("click", autoFocus);
   $("#btnFocusNo").addEventListener("click", () => toast("이 카메라는 초점이 고정돼 있어 웹앱에서 바꿀 수 없어요. 렌즈 둘레를 잡고 화면을 보며 시계 반대 방향으로 조금씩 돌리거나(가까운 곳에 맞음), 카메라를 더 높이 두거나, 접사 렌즈·돋보기를 앞에 대 보세요. 조금 흐려도 규칙·학습 모델·시연은 대개 잘 돼요.", "", 10000));
   $("#mirror").addEventListener("change", (e) => { settings.mirror = e.target.checked; applyMirror(); saveSettings(true); });
+  $("#flipV").addEventListener("change", (e) => { settings.flipV = e.target.checked; applyMirror(); saveSettings(true); });
   $("#autoReturn").addEventListener("change", (e) => { settings.autoReturn = e.target.checked; saveSettings(true); });
   $("#returnDelay").addEventListener("change", (e) => { settings.returnDelay = Number(e.target.value) || 1.5; saveSettings(true); });
   function markCond() {
