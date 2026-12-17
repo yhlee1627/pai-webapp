@@ -131,14 +131,6 @@
   .zoomCtl #zoomVal{font-size:0.8125rem;min-width:2.875rem}
   .zoomCtl .zHint{display:none;font-size:0.75rem;color:#C8D1E6;padding:0 0.5rem 0 0.25rem;white-space:nowrap}
   .videoBox.zoomed .zoomCtl .zHint{display:inline}
-  .focusCtl{position:absolute;right:0.5rem;top:0.5rem;z-index:3;display:flex;align-items:center;gap:0.375rem;padding:2px 2px 2px 0.5rem;background:rgba(14,21,39,.78);border-radius:0.375rem;color:#fff;font-size:0.8125rem}
-  .focusCtl input[type=range]{width:7rem;accent-color:#9DB8FF}
-  .focusCtl button{border:none;background:none;color:#fff;font-size:0.8125rem;font-weight:600;height:1.75rem;padding:0 0.5rem;border-radius:0.25rem;cursor:pointer;white-space:nowrap}
-  .focusCtl button:hover:not(:disabled){background:rgba(255,255,255,.18)}
-  .focusCtl button:disabled{opacity:.5;cursor:default}
-  .focusCtl.fixed{padding-left:0.5rem}
-  .focusCtl.fixed #focusDist, .focusCtl.fixed #btnFocusAuto{display:none}
-  .focusCtl #btnFocusNo{font-weight:500;color:#DCE3F2}
   .videoBox .placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#A3AEC6;font-size:0.875rem;text-align:center;padding:1.25rem}
   .shot{width:100%;max-height:11.25rem;object-fit:contain;background:var(--screen);display:none}
   .aiShot{position:absolute;right:0.5rem;bottom:0.5rem;width:30%;margin:0;border:2px solid #fff;border-radius:0.25rem;overflow:hidden;
@@ -408,9 +400,6 @@
         <video id="video" playsinline muted></video>
         <div class="zoomCtl hidden" id="zoomCtl" title="확대하면 AI도 확대한 부분만 봐요">
           <button id="zoomOut" aria-label="축소" title="축소">−</button><button id="zoomVal" title="누르면 원래 크기로">1×</button><button id="zoomIn" aria-label="확대" title="확대">+</button><span class="zHint">끌어서 옮기기</span>
-        </div>
-        <div class="focusCtl hidden" id="focusCtl" title="이 카메라는 웹앱에서 초점을 바꿀 수 있어요">
-          <span class="fLbl">초점</span><input type="range" id="focusDist" aria-label="초점 거리"><button id="btnFocusAuto" title="초점을 여러 곳으로 옮겨 보며 가장 선명한 곳을 찾아요">자동 맞춤</button><button id="btnFocusNo" class="hidden" title="누르면 초점을 맞추는 방법이 보여요">고정 초점 카메라 ⓘ</button>
         </div>
         <div class="placeholder" id="camPlaceholder">카메라가 꺼져 있어요<br>위의 '카메라 켜기'를 누르세요</div>
         <figure class="aiShot hidden" id="aiShot" title="AI가 마지막으로 본 사진이에요. 누르면 크게 보여요">
@@ -1340,7 +1329,6 @@ basic.showIcon(IconNames.Yes)`;
     $("#btnCam").textContent = on ? "카메라 끄기" : "카메라 켜기";
     $("#camSelect").classList.toggle("hidden", !on);
     $("#zoomCtl").classList.toggle("hidden", !on);
-    if (!on) $("#focusCtl").classList.add("hidden");
     setChip("#chipCam", on, on ? "카메라 켜짐" : "카메라 꺼짐");
     renderStart();
   }
@@ -1384,7 +1372,6 @@ basic.showIcon(IconNames.Yes)`;
     try { await video.play(); } catch (e) {}
     setCamUI(true);
     applyMirror();
-    setupFocus();
     const cur = stream.getVideoTracks()[0]?.getSettings()?.deviceId;
     await listCameras(cur);
     if (activeTab === "rule") ruleLoopStart();
@@ -1418,81 +1405,6 @@ basic.showIcon(IconNames.Yes)`;
   function flipCtx(ctx, w, h) {
     if (settings.mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
     if (settings.flipV) { ctx.translate(0, h); ctx.scale(1, -1); }
-  }
-
-  // ---------- 초점: 카메라에 초점 모터가 있고 브라우저가 조절을 열어 줄 때만 보임 ----------
-  // 초점이 고정된 값싼 웹캠은 소프트웨어로 초점을 바꿀 수 없음 (렌즈를 직접 돌려야 함)
-  const FOCUS_KEY = "pai2.camFocus";   // { [카메라 이름]: 초점 거리 }  이름은 다시 꽂아도 그대로라 기기 ID 대신 씀
-  let focusBusy = false;
-  const camTrack = () => (stream ? stream.getVideoTracks()[0] : null);
-  const camKey = (t) => t.label || t.getSettings().deviceId || "";
-  async function setFocus(d) {
-    const t = camTrack(); if (!t) return false;
-    try { await t.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: d }] }); return true; }
-    catch (e) { return false; }
-  }
-  async function setupFocus() {
-    const box = $("#focusCtl"); box.classList.add("hidden");
-    const t = camTrack(); if (!t) return;
-    let cap = {}; try { cap = (t.getCapabilities && t.getCapabilities()) || {}; } catch (e) {}
-    const fd = cap.focusDistance, modes = cap.focusMode || [];
-    const ok = !!fd && fd.max > fd.min && (!modes.length || modes.includes("manual"));
-    box.classList.toggle("fixed", !ok); $("#btnFocusNo").classList.toggle("hidden", ok);
-    box.title = ok ? "이 카메라는 웹앱에서 초점을 바꿀 수 있어요" : "이 카메라는 초점이 고정돼 있어 웹앱에서 바꿀 수 없어요";
-    if (!ok) { box.classList.remove("hidden"); return; }
-    const r = $("#focusDist");
-    r.min = fd.min; r.max = fd.max; r.step = fd.step > 0 ? fd.step : (fd.max - fd.min) / 100;
-    const saved = store.get(FOCUS_KEY, {})[camKey(t)];
-    const cur = t.getSettings().focusDistance;
-    r.value = saved != null ? saved : (cur != null ? cur : (fd.min + fd.max) / 2);
-    box.classList.remove("hidden");
-    if (saved != null) await setFocus(Number(saved));   // 이 카메라에 저장해 둔 초점으로
-  }
-  function saveFocus(d) {
-    const t = camTrack(); if (!t) return;
-    const all = store.get(FOCUS_KEY, {}); all[camKey(t)] = d; store.set(FOCUS_KEY, all);
-  }
-  // 선명도: 가운데(확대한 부분) 영상의 라플라시안 분산. 초점이 맞을수록 큼
-  const sharpCanvas = document.createElement("canvas");
-  function sharpness() {
-    const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !vh) return 0;
-    const r = viewRect(), W = 240, H = Math.max(2, Math.round(W * r.sh / r.sw));
-    sharpCanvas.width = W; sharpCanvas.height = H;
-    const g = sharpCanvas.getContext("2d", { willReadFrequently: true });
-    g.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, W, H);
-    const px = g.getImageData(0, 0, W, H).data, y = new Float32Array(W * H);
-    for (let i = 0; i < W * H; i++) y[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
-    let n = 0, sum = 0, sq = 0;
-    for (let yy = 1; yy < H - 1; yy++) for (let x = 1; x < W - 1; x++) {
-      const i = yy * W + x, l = 4 * y[i] - y[i - 1] - y[i + 1] - y[i - W] - y[i + W];
-      sum += l; sq += l * l; n++;
-    }
-    return n ? sq / n - (sum / n) ** 2 : 0;
-  }
-  async function sharpAt(d) {
-    await setFocus(d); await sleep(350);   // 렌즈가 움직일 시간
-    let s = 0; for (let k = 0; k < 2; k++) { s += sharpness(); await sleep(60); }
-    return s / 2;
-  }
-  // 자동 맞춤: 넓게 훑고, 가장 선명한 곳 둘레를 한 번 더 촘촘히
-  async function autoFocus() {
-    if (focusBusy) return;
-    const r = $("#focusDist"), lo = Number(r.min), hi = Number(r.max), btn = $("#btnFocusAuto");
-    focusBusy = true; btn.disabled = true; r.disabled = true;
-    try {
-      let best = { d: Number(r.value), s: -1 };
-      const scan = async (a, b, n) => {
-        for (let i = 0; i <= n; i++) {
-          const d = a + (b - a) * i / n; btn.textContent = "찾는 중…"; r.value = d;
-          const s = await sharpAt(d); if (s > best.s) best = { d, s };
-        }
-      };
-      await scan(lo, hi, 10);
-      const w = (hi - lo) / 10;
-      await scan(Math.max(lo, best.d - w), Math.min(hi, best.d + w), 6);
-      r.value = best.d; await setFocus(best.d); saveFocus(best.d);
-      toast("가장 선명한 곳으로 초점을 맞췄어요", "ok");
-    } finally { focusBusy = false; btn.disabled = false; r.disabled = false; btn.textContent = "자동 맞춤"; }
   }
 
   // ---------- 카메라 확대: 화면에 보이는 부분 = AI가 보는 부분 ----------
@@ -3010,10 +2922,6 @@ basic.showIcon(IconNames.Yes)`;
   $("#btnSerialOff").addEventListener("click", () => disconnectSerial(false));
   $("#btnCam").addEventListener("click", () => (stream ? stopCamera() : camOnPreferred()));
   $("#camSelect").addEventListener("change", (e) => { store.set(CAM_KEY, e.target.value); startCamera(e.target.value); });
-  $("#focusDist").addEventListener("input", (e) => { if (!focusBusy) setFocus(Number(e.target.value)); });
-  $("#focusDist").addEventListener("change", (e) => { if (!focusBusy) saveFocus(Number(e.target.value)); });
-  $("#btnFocusAuto").addEventListener("click", autoFocus);
-  $("#btnFocusNo").addEventListener("click", () => toast("이 카메라는 초점이 고정돼 있어 웹앱에서 바꿀 수 없어요. 렌즈 둘레를 잡고 화면을 보며 시계 반대 방향으로 조금씩 돌리거나(가까운 곳에 맞음), 카메라를 더 높이 두거나, 접사 렌즈·돋보기를 앞에 대 보세요. 조금 흐려도 규칙·학습 모델·시연은 대개 잘 돼요.", "", 10000));
   $("#mirror").addEventListener("change", (e) => { settings.mirror = e.target.checked; applyMirror(); saveSettings(true); });
   $("#flipV").addEventListener("change", (e) => { settings.flipV = e.target.checked; applyMirror(); saveSettings(true); });
   $("#autoReturn").addEventListener("change", (e) => { settings.autoReturn = e.target.checked; saveSettings(true); });
