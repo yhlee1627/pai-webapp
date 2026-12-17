@@ -1326,9 +1326,15 @@ function stopRun(quiet){
   if(!quiet) setMsg('#runMsg', '멈췄어요. 수평 각도로 돌려 두었어요.', '');
 }
 $('#runBtn').addEventListener('click', startRun);
+function loopTag(x){
+  var t = [];
+  if(x.src === 'fitted') t.push('기록으로 고침'); else if(x.src === 'measured') t.push('잰 값');
+  if(x.dr) t.push('값 흔들기');
+  return t.length ? '(' + t.join(', ') + ')' : '';
+}
 function showLoops(){
   var L = store.get('loops', []).filter(function(x){ return x.mode === mode; });
-  $('#loopText').textContent = L.length ? '지금까지 실행 점수(10초 비율): ' + L.map(function(x, i){ return (i + 1) + '번째 ' + Math.round(x.score * 100) + '%' + (x.src === 'fitted' ? '(기록으로 고침)' : x.src === 'measured' ? '(잰 값)' : ''); }).join(' → ') : '';
+  $('#loopText').textContent = L.length ? '지금까지 실행 점수(10초 비율): ' + L.map(function(x, i){ return (i + 1) + '번째 ' + Math.round(x.score * 100) + '%' + loopTag(x); }).join(' → ') : '';
 }
 
 /* 실행 기록으로 가상 고치기: 같은 각도 순서를 가상에 넣어 실물 궤적과 가장 비슷해지는 값 찾기 (실행 기록 기반 시스템 식별) */
