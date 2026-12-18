@@ -1847,7 +1847,7 @@ function nudge(d){
   stopRun(true);
   if(mode === 'real' && !port){ setMsg('#mMove', 'micro:bit를 먼저 연결하세요.', 'bad'); return; }
   if(meas.back){ clearTimeout(meas.back); meas.back = null; }
-  meas.A = clamp(meas.A + d, 60, 120); showMeasA(); sendA(meas.A, true); armWatch();
+  meas.A = clamp((lastServoA > 0 ? lastServoA : idleA()) + d, 60, 120); showMeasA(); sendA(meas.A, true); armWatch();
 }
 function toLevel(){ if(meas.back){ clearTimeout(meas.back); meas.back = null; } meas.A = idleA(); showMeasA(); sendA(meas.A, true); meas.armed = false; }
 $('#mPlus').addEventListener('click', function(){ nudge(1); });
@@ -1987,7 +1987,7 @@ async function autoMeasure(){
     });
     var sticky = slow || !st.length ? 1.2 : Math.round(median(st) * 10) / 10;
     $('#m_aL').value = aL; $('#m_aR').value = aR; $('#m_sticky').value = sticky; saveMeas();
-    store.set('level', Math.round(mid));
+    store.set('level', Math.round(mid)); store.set('dirL', sL);
     /* 지연도 이어서 잼: 공이 끝에 붙어 있을 때 판만 살짝 움직여 실제 반응 시간을 잼. 안 되면 계산으로 */
     var pr = null;
     autoSay('출발 각도를 다 쟀어요. 공을 끝에 둔 채 판을 살짝 움직여 지연을 재는 중…'); pr = await probeLatency(A, sL);
@@ -2035,9 +2035,11 @@ function outward(a, mid){
   var d = a - mid, m = Math.max(Math.abs(d), 2.5), v = mid + (d >= 0 ? m : -m);
   return d >= 0 ? Math.ceil(v - 1e-9) : Math.floor(v + 1e-9);
 }
+function outwardS(a, mid, side){ var m2 = Math.max((a - mid) * side, 2.5), v = mid + side * m2; return side > 0 ? Math.ceil(v - 1e-9) : Math.floor(v + 1e-9); }
 function measToSP(m){
   var mid = (m.aL + m.aR) / 2, gap = Math.abs(m.aL - m.aR);
-  var aL = outward(m.aL, mid), aR = outward(m.aR, mid), wide = aL !== m.aL || aR !== m.aR;
+  var sg = m.aL !== m.aR ? (m.aL > m.aR ? 1 : -1) : store.get('dirL', SP.aL > SP.mid ? 1 : -1);
+  var aL = outwardS(m.aL, mid, sg), aR = outwardS(m.aR, mid, -sg), wide = aL !== m.aL || aR !== m.aR;
   var aC = Math.round(mid); if(aC === aL || aC === aR) aC = Math.floor(mid);
   var lat = isFinite(m.lat) ? Math.max(0.08, m.lat) : SP.lat;
   var sticky = isFinite(m.sticky) ? clamp(m.sticky, 1, 10) : (SP.sticky || 1.2);
@@ -2047,7 +2049,6 @@ function measToSP(m){
 function showSummary(){
   var m = measVals();
   if(!isFinite(m.aL) || !isFinite(m.aR)){ $('#mSummary').textContent = '왼쪽, 오른쪽 출발 각도를 둘 다 재야 넣을 수 있어요.'; return; }
-  if(m.aL === m.aR){ $('#mSummary').textContent = '두 각도가 같아요. 다시 재 보세요.'; return; }
   var c = measToSP(m), sp = c.sp;
   $('#mSummary').textContent = '넣을 값: 왼쪽으로 A' + sp.aL + ', 오른쪽으로 A' + sp.aR + ', 수평 A' + sp.aC + ', 실제 수평 ' + sp.mid + '°, 구르기 시작 약 ' + sp.start.toFixed(1) + '°, 지연 ' + (isFinite(m.lat) ? sp.lat.toFixed(2) + '초' : '(안 잼, 지금 값 유지)') +
     ', 끈적임 ' + sp.sticky.toFixed(1) +
@@ -2056,7 +2057,7 @@ function showSummary(){
 }
 function applyMeasured(){
   var m = measVals();
-  if(!isFinite(m.aL) || !isFinite(m.aR) || m.aL === m.aR){ setMsg('#applyMsg', '왼쪽, 오른쪽 출발 각도를 먼저 재 주세요.', 'bad'); return false; }
+  if(!isFinite(m.aL) || !isFinite(m.aR)){ setMsg('#applyMsg', '왼쪽, 오른쪽 출발 각도를 먼저 재 주세요.', 'bad'); return false; }
   var sp = measToSP(m).sp;
   var err = validSP(sp); if(err){ setMsg('#applyMsg', err, 'bad'); return false; }
   SP = sp; spSource = 'measured'; store.set('sim', SP); store.set('simSource', spSource);
