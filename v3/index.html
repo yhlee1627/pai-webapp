@@ -333,7 +333,7 @@
             <h3>1. 출발 각도와 끈적임 재기</h3>
             <div class="row wrap"><button class="btn primary" id="autoMeas">자동으로 재기</button><button class="btn" id="autoStop" disabled>멈춤</button></div>
             <div class="msg" id="autoText" aria-live="polite"></div>
-            <p class="hint">서보가 트랙을 1°씩 천천히 기울여 공을 직접 굴려요. 양쪽으로 처음 구르는 각도를 두 번씩 찾고, 굴러가는 빠르기로 끈적임을 계산해요. 1~2분 걸려요. 실물에서는 ① 준비를 먼저 마치세요.</p>
+            <p class="hint">서보가 트랙을 1°씩 천천히 기울여 공을 직접 굴려요. 양쪽으로 처음 구르는 각도를 두 번씩 찾고, 굴러가는 빠르기로 끈적임을 계산한 뒤 지연까지 재요. 1~2분 걸려요. 실물에서는 ① 준비를 먼저 마치세요.</p>
             <details class="manual"><summary>손으로 재기</summary>
             <ol class="steps">
               <li>공을 가운데에 두고 쉬는 각도에서 시작해요.</li>
@@ -361,7 +361,7 @@
               <label>끈적임(자동으로 재면 채워져요)<input type="number" id="m_sticky" step="0.1" min="1" max="10"></label>
               <div style="display:flex;align-items:end"><button class="btn" id="measClear">잰 값 지우기</button></div>
             </div>
-            <h3>2. 지연 재기</h3>
+            <h3>2. 지연 재기 (자동으로 재기에 들어 있음, 다시 잴 때만)</h3>
             <div class="row wrap"><button class="btn" id="latBtn">지연 재기</button><label class="hint">지연(초) <input type="number" id="m_lat" step="0.01" min="0" max="0.6" style="width:5.5rem"></label></div>
             <div class="msg" id="latText"></div>
             <h3>3. 가상에 넣기</h3>
@@ -1724,8 +1724,10 @@ async function autoMeasure(){
     $('#m_aL').value = aL; $('#m_aR').value = aR; $('#m_sticky').value = sticky; saveMeas();
     if(mode === 'real') store.set('level', Math.round(mid));
     await ramp(idleA()); meas.A = idleA(); showMeasA();
+    /* 지연도 이어서 잼 (서보는 움직이지 않음) */
+    autoSay('출발 각도를 다 쟀어요. 지연을 재는 중…'); await measureLatency();
     autoSay('끝! 왼쪽으로 A' + Ls.map(function(x){ return x.a; }).join(', ') + ', 오른쪽으로 A' + Rs.map(function(x){ return x.a; }).join(', ') + ' → 실제 수평 약 A' + mid + ', 끈적임 ' + sticky.toFixed(1) +
-      (slow ? '(한번 굴러도 잘 멈추는 공)' : sticky >= 3 ? '(한번 구르면 잘 안 멈추는 공)' : '') + '. 이제 지연을 재고 [잰 값을 가상에 넣기]를 누르세요.', 'ok');
+      (slow ? '(한번 굴러도 잘 멈추는 공)' : sticky >= 3 ? '(한번 구르면 잘 안 멈추는 공)' : '') + ', 지연 ' + ($('#m_lat').value || '?') + '초. [잰 값을 가상에 넣기]를 누르세요.', 'ok');
   }catch(e){
     var msg = e && e.message === 'stop' ? '멈췄어요.' : e && e.message === 'lost' ? '공이 화면에서 안 보여 멈췄어요. 공이 트랙 밖으로 나갔으면 다시 올리고 [자동으로 재기]를 누르세요.' : e && e.message ? e.message : '재기에 실패했어요.';
     autoSay(msg, e && e.message === 'stop' ? '' : 'bad');
