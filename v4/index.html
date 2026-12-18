@@ -1799,7 +1799,7 @@ function drawFit(log, before, after){
   g.fillStyle = '#1b2230'; g.fillText('━ 실물', x0 + 4, Hh - 22); g.fillStyle = '#5d6677'; g.fillText('┅ 고치기 전 가상', x0 + 70, Hh - 22); g.fillStyle = '#2f6fed'; g.fillText('━ 고친 가상', x0 + 190, Hh - 22);
 }
 $('#fitBtn').addEventListener('click', fitRun);
-$('#runsClear').addEventListener('click', function(){ store.set('runs', store.get('runs', []).filter(function(x){ return x.mode !== mode; })); showRuns(); $('#fitCv').hidden = true; setMsg('#fitText', '', ''); updateFlow(); });
+$('#runsClear').addEventListener('click', function(){ store.set('runs', store.get('runs', []).filter(function(x){ return x.mode !== mode; })); store.set('loops', store.get('loops', []).filter(function(x){ return x.mode !== mode; })); showLoops(); showRuns(); $('#fitCv').hidden = true; setMsg('#fitText', '', ''); updateFlow(); });
 $('#stopBtn').addEventListener('click', function(){ if(evalSeq) evalSeq.stop = true; if(mover){ mover.stop = true; return; } stopRun(); });
 
 /* ---------- ② 실물 재기 ---------- */
