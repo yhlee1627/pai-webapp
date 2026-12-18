@@ -19,308 +19,239 @@
   *{box-sizing:border-box}
   [hidden]{display:none!important}
   html,body{margin:0}
-  body{font-family:var(--font);background:var(--page);color:var(--ink);font-size:0.875rem;line-height:1.55;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+  body{font-family:var(--font);background:var(--page);color:var(--ink);font-size:0.875rem;line-height:1.5;-webkit-font-smoothing:antialiased}
   button,input,select{font:inherit;color:inherit}
-  h2{font-size:1.0625rem;margin:0;font-weight:700;letter-spacing:-0.01em}
-  h3{font-size:0.9375rem;margin:0 0 0.4375rem;font-weight:650;display:flex;align-items:center;gap:0.4375rem;letter-spacing:-0.01em}
-  h4{font-size:0.8125rem;margin:0.75rem 0 0.25rem;color:var(--sub);font-weight:600}
-  .num{display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;border-radius:50%;font-size:0.75rem;font-weight:700;color:#fff;background:var(--ink);flex:none;font-variant-numeric:tabular-nums}
-  .sim .num{background:var(--sim)} .real .num{background:var(--real)}
+  h4{font-size:0.8125rem;margin:0.875rem 0 0.375rem;color:var(--sub);font-weight:600}
   .row{display:flex;gap:0.5rem;align-items:center}
   .wrap{flex-wrap:wrap}
   .between{justify-content:space-between}
   .hint{color:var(--sub);font-size:0.8125rem}
-  .btn{--ring:rgba(28,34,48,.22);border:1px solid var(--line);background:var(--paper);border-radius:0.5625rem;padding:0.375rem 0.8125rem;cursor:pointer;min-height:2.125rem;white-space:nowrap;font-weight:500;transition:background .12s,border-color .12s}
-  .btn:hover{background:#F6F7F9;border-color:#D5D9E0}
+  .btn{border:1px solid var(--line);background:var(--paper);border-radius:0.5625rem;padding:0.3125rem 0.75rem;cursor:pointer;min-height:2rem;white-space:nowrap;font-weight:500}
+  .btn:hover{background:#F6F7F9}
   .btn:disabled{opacity:.42;cursor:not-allowed}
   .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
-  .btn.primary:hover{background:#2B3344}
-  .sim .btn{--ring:rgba(65,80,196,.32)} .sim .btn.primary{background:var(--sim);border-color:var(--sim)} .sim .btn.primary:hover{background:#3542AE}
-  .real .btn{--ring:rgba(19,128,91,.32)} .real .btn.primary{background:var(--real);border-color:var(--real)} .real .btn.primary:hover{background:#0F6E4E}
-  .btn.big{padding:0.4375rem 1.125rem;font-size:0.9375rem}
-  .btn.small{min-height:1.875rem;padding:0.1875rem 0.625rem;font-size:0.8125rem}
+  .btn.small{min-height:1.75rem;padding:0.125rem 0.625rem;font-size:0.8125rem}
   .btn.ghost{background:none;border-color:transparent;color:var(--sub)}
   .btn.ghost:hover{background:#E9EBEF;color:var(--ink)}
-  .btn.next{animation:pulse 1.8s ease-in-out infinite}
-  @keyframes pulse{0%,100%{box-shadow:0 0 0 0.1875rem var(--ring)}50%{box-shadow:0 0 0 0.4375rem transparent}}
   button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--sim);outline-offset:2px}
-  select,input[type=number]{border:1px solid var(--line);border-radius:0.5rem;padding:0.3125rem 0.5rem;background:var(--paper);min-width:0}
-  #camSel{max-width:14rem}
+  select,input[type=number]{border:1px solid var(--line);border-radius:0.5rem;padding:0.25rem 0.5rem;background:var(--paper);min-width:0}
+  #camSel{max-width:13rem}
   input[type=checkbox],input[type=radio]{width:1.05em;height:1.05em;margin:0;accent-color:var(--ink)}
   label.tog{display:inline-flex;align-items:center;gap:0.375rem;font-size:0.8125rem;cursor:pointer;user-select:none;white-space:nowrap}
-  .chip{display:inline-flex;align-items:center;gap:0.3125rem;padding:0.0625rem 0.5rem;border-radius:999px;background:var(--line2);font-size:0.75rem;color:var(--sub);white-space:nowrap}
-  .chip .dot{width:0.4375rem;height:0.4375rem;border-radius:50%;background:#B8BFCA}
-  .chip.on{color:var(--ink)} .chip.on .dot{background:var(--real)}
-  .chip.warn .dot{background:#D9A23A}
-  .badge{font-size:0.75rem;padding:0.0625rem 0.5rem;border-radius:999px;background:var(--line2);color:var(--sub);white-space:nowrap}
+  .badge{font-size:0.6875rem;padding:0.0625rem 0.4375rem;border-radius:999px;background:var(--line2);color:var(--sub);white-space:nowrap;font-weight:500}
   .badge.measured{background:var(--real-soft);color:var(--real)}
   .badge.edited{background:var(--warn-soft);color:var(--warn)}
-  .msg{font-size:0.8125rem;margin-top:0.25rem;min-height:1.4em}
-  .msg:empty{min-height:0;margin-top:0}
-  .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)} .msg.warn{color:var(--warn)}
+  .msg{font-size:0.8125rem;min-height:1.3em}
+  .msg:empty{min-height:0}
+  .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)} .msg.warn{color:var(--warn)} .msg.hint{color:var(--sub)}
 
-  /* 머리줄 */
-  header.top{display:flex;align-items:center;gap:0.75rem;padding:0.625rem 1rem 0.25rem}
-  header .ttl{font-size:1.125rem;font-weight:700;letter-spacing:-0.015em;line-height:1.3}
-  header .ttl small{font-size:0.875rem;font-weight:400;color:var(--sub);margin-left:0.625rem;letter-spacing:0}
-  .nextHint{margin-left:auto;background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:0.25rem 0.875rem;font-size:0.8125rem}
-  .nextHint b{font-weight:700;margin-right:0.375rem}
-  .nextHint:empty{visibility:hidden}
+  /* 맨 위 조종 줄 (플레이그라운드처럼) */
+  header.bar{display:flex;align-items:center;gap:1rem;padding:0.5rem 1rem;background:var(--paper);border-bottom:1px solid var(--line)}
+  .ttl{font-size:1rem;font-weight:700;letter-spacing:-0.01em;white-space:nowrap}
+  .steps{display:flex;align-items:center;gap:0.375rem}
+  .sbtn{--c:var(--ink);--ring:rgba(28,34,48,.25);display:inline-flex;align-items:center;gap:0.4375rem;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:0.3125rem 0.875rem 0.3125rem 0.375rem;cursor:pointer;font-weight:600;font-size:0.875rem;white-space:nowrap}
+  .sbtn:hover:not(:disabled){border-color:#C9CED6}
+  .sbtn:disabled{opacity:.4;cursor:not-allowed}
+  .sbtn .sn{display:inline-flex;align-items:center;justify-content:center;width:1.375rem;height:1.375rem;border-radius:50%;background:var(--c);color:#fff;font-size:0.75rem;font-weight:700}
+  .sbtn.r{--c:var(--real);--ring:rgba(19,128,91,.3)} .sbtn.s{--c:var(--sim);--ring:rgba(65,80,196,.3)}
+  .sbtn.play{padding-left:0.25rem}
+  .sbtn.play .sn{width:1.75rem;height:1.75rem;font-size:0.8125rem}
+  .sbtn .dots{display:inline-flex;gap:3px;margin-left:0.125rem}
+  .sbtn .chip{display:inline-flex}
+  .sbtn .chip .t{display:none}
+  .sbtn .chip .dot{width:0.4375rem;height:0.4375rem;border-radius:50%;background:#C9CED6;display:block}
+  .sbtn .chip.on .dot{background:var(--real)} .sbtn .chip.warn .dot{background:#D9A23A}
+  .sbtn.next{animation:pulse 1.8s ease-in-out infinite;border-color:var(--c)}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0.1875rem var(--ring)}50%{box-shadow:0 0 0 0.5rem transparent}}
+  .sep{color:#C9CED6}
+  .sbtn.stop{--c:var(--bad);color:var(--bad);border-color:#EBC5C5}
+  .ep{display:flex;flex-direction:column;line-height:1.05;min-width:5.5rem}
+  .ep small{font-size:0.6875rem;color:var(--faint)}
+  .ep b{font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:0.02em}
+  header .push{flex:1}
 
-  /* 세 칸: 가상 세계 | 사이 | 실물 세계 */
-  main.flow{display:grid;grid-template-columns:minmax(0,1fr) 15rem minmax(0,1fr);gap:0.875rem;padding:0.5rem 1rem 0.875rem}
-  .world{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:0.75rem 1rem 0.875rem;display:flex;flex-direction:column;min-width:0;min-height:0}
-  .whead{display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.5rem}
-  .whead .wdot{width:0.625rem;height:0.625rem;border-radius:3px;flex:none}
-  .sim .wdot{background:var(--sim)} .real .wdot{background:var(--real)}
-  .whead .wsub{color:var(--sub);font-size:0.8125rem}
-  .whead .push{margin-left:auto}
-  .step{margin-top:0.75rem}
-  .simcv{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line2);border-radius:0.625rem}
-  .progress{height:0.25rem;background:var(--line2);border-radius:99px;overflow:hidden;margin:0.4375rem 0 0.25rem}
+  /* 흐름 그림: 가상 → 점수표 → 실물, 띠로 이음 (트랜스포머 익스플레이너처럼) */
+  main.flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 15rem minmax(0,1fr);gap:3.5rem;padding:1rem 1.5rem 1rem;align-items:center}
+  #ribbons{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+  #ribbons path{fill:none;stroke-linecap:round}
+  #ribbons .rb{stroke:#E1E4EA;stroke-width:10;opacity:.9}
+  #ribbons .rb.on.s{stroke:var(--sim-tint)} #ribbons .rb.on.r{stroke:#BFE0D1}
+  #ribbons .fl{stroke-width:3;stroke-dasharray:2 14;opacity:0}
+  #ribbons .fl.s{stroke:var(--sim)} #ribbons .fl.r{stroke:var(--real)}
+  #ribbons .fl.go{opacity:1;animation:flow .6s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-16}}
+  #ribbons text{font:600 12px var(--font);fill:var(--faint)}
+  #ribbons text.on.s{fill:var(--sim)} #ribbons text.on.r{fill:var(--real)}
+  .col{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
+  .lab{display:flex;align-items:center;gap:0.4375rem;font-size:0.8125rem;font-weight:700;color:var(--sub);margin-bottom:0.375rem;letter-spacing:0.02em}
+  .lab .wdot{width:0.5625rem;height:0.5625rem;border-radius:2px}
+  .sim .lab .wdot{background:var(--sim)} .real .lab .wdot{background:var(--real)}
+  .lab .push{margin-left:auto}
+  .simwrap{position:relative}
+  .simcv{display:block;width:100%;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:0.75rem}
+  .mini{position:absolute;right:0.5rem;bottom:0.5rem;border:1px solid var(--line);background:rgba(255,255,255,.92);border-radius:999px;padding:0.125rem 0.625rem;font-size:0.75rem;cursor:pointer;color:var(--sub)}
+  .mini:disabled{display:none}
+  .score{display:flex;align-items:baseline;gap:0.5rem;margin-top:0.5rem;font-size:0.8125rem;color:var(--sub)}
+  .score b{font-size:1.75rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;line-height:1.1}
+  .sim .score b{color:var(--sim)} .real .score b{color:var(--real)}
+  .score b.stale,.score b.none{color:#C2C7D0}
+  .score .hint{margin-left:auto;font-size:0.75rem}
+  .progress{height:0.1875rem;background:var(--line2);border-radius:99px;overflow:hidden;margin:0.375rem 0 0}
   .progress div{height:100%;width:0;background:var(--sim);transition:width .1s}
-  .kv{display:flex;align-items:baseline;gap:0.5rem;margin-top:0.25rem;font-size:0.8125rem;color:var(--sub)}
-  .kv b{font-size:1.25rem;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
-  .sim .kv b{color:var(--sim)} .real .kv b{color:var(--real)}
-  .kv b.stale,.kv b.none{color:#BCC2CC}
-  .vals{font-size:0.8125rem;color:var(--sub);margin:0.375rem 0 0}
-  .vals b{color:var(--ink);font-weight:600}
+  #curveCv{margin-top:0.5rem;border-color:var(--line2)}
 
-  /* 실물 카메라 */
-  .stage{position:relative;background:#151A22;border-radius:0.625rem;overflow:hidden;aspect-ratio:4/3;margin:0 auto 0.25rem;width:100%}
-  .stage canvas{display:block;width:100%;height:100%;touch-action:none}
-  .stage.zoomed canvas{cursor:grab}
-  .stage .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8D96A5;font-size:0.875rem;text-align:center;padding:1.25rem;pointer-events:none}
-  .zoomCtl{position:absolute;left:0.5rem;bottom:0.5rem;display:flex;align-items:center;gap:1px;padding:2px;background:rgba(21,26,34,.8);border-radius:0.4375rem;color:#fff}
-  .zoomCtl button{border:none;background:none;color:#fff;font-size:1rem;font-weight:600;line-height:1;min-width:1.875rem;height:1.75rem;padding:0 0.375rem;border-radius:0.3125rem;cursor:pointer}
-  .zoomCtl button:hover:not(:disabled){background:rgba(255,255,255,.16)}
-  .zoomCtl button:disabled{opacity:.35;cursor:default}
-  .zoomCtl #zVal{font-size:0.8125rem;min-width:2.875rem}
-  .zoomCtl .zHint{font-size:0.75rem;color:#C8D1E6;padding:0 0.5rem 0 0.25rem;white-space:nowrap}
-  .swatch{display:inline-block;width:1.375rem;height:1.375rem;border-radius:50%;border:1px solid var(--line);background:var(--line2);flex:none}
-  .setupFace{border:1px solid var(--line);border-radius:0.75rem;padding:0.625rem 0.75rem;background:#FAFBFC;margin-top:0.375rem}
-  .setupGrid{display:grid;grid-template-columns:1.25rem minmax(0,1fr);gap:0.5rem 0.5rem;align-items:center}
-  .setupGrid .k{display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;border-radius:50%;border:1.5px solid #C5CBD4;font-size:0.6875rem;font-weight:700;color:var(--sub);background:var(--paper)}
-  .setupGrid .k.done{background:var(--real);border-color:var(--real);color:#fff}
-  .angBig{font-size:1.0625rem;font-weight:700;min-width:4.2ch;text-align:center;font-variant-numeric:tabular-nums}
-
-  /* 사이: 실물 → 가상(잰 값, 실행 기록), 가상 → 실물(점수표) */
-  .bridge{display:flex;flex-direction:column;gap:0.625rem;min-width:0;min-height:0;padding-top:0.25rem}
-  .xfer{color:#C9CED6;padding:0 0.125rem}
-  .xfer .xlab{display:flex;align-items:center;justify-content:center;gap:0.375rem;font-size:0.8125rem;font-weight:650;color:var(--faint)}
-  .xfer .xn{display:inline-flex;align-items:center;justify-content:center;width:1.125rem;height:1.125rem;border-radius:50%;border:1.5px solid currentColor;font-size:0.6875rem;font-weight:700;color:inherit}
-  .xfer.on .xlab{color:var(--ink)}
-  .toSim.on{color:var(--real)} .toReal.on{color:var(--sim)}
-  .xline{position:relative;height:0;border-top:2px dashed currentColor;margin:0.5rem 0.4375rem 0.3125rem}
-  .xfer.on .xline{border-top-style:solid}
-  .xline::after{content:'';position:absolute;top:-6px;width:9px;height:9px;border-top:2px solid currentColor;border-left:2px solid currentColor;box-sizing:border-box}
-  .toSim .xline::after{left:-2px;transform:rotate(-45deg)}
-  .toReal .xline::after{right:-2px;transform:rotate(135deg)}
-  .xline .dot{position:absolute;top:-5px;left:0;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:0}
-  .toSim.flash .dot{animation:goL 1.1s ease-in-out 3}
-  .toReal.flash .dot{animation:goR 1.1s ease-in-out 3}
-  @keyframes goL{0%{left:calc(100% - 8px);opacity:0}15%,85%{opacity:1}100%{left:0;opacity:0}}
-  @keyframes goR{0%{left:0;opacity:0}15%,85%{opacity:1}100%{left:calc(100% - 8px);opacity:0}}
-  .xfer .xval{font-size:0.75rem;color:var(--sub);line-height:1.4;text-align:center}
-  .qbox{border:1px solid var(--line);border-radius:0.75rem;padding:0.5rem 0.5625rem 0.5625rem;background:var(--paper);transition:border-color .2s,box-shadow .2s}
+  /* 점수표 */
+  .qbox{background:var(--paper);border:1px solid var(--line);border-radius:0.75rem;padding:0.5rem 0.5625rem 0.5625rem;transition:border-color .2s,box-shadow .2s}
   .qbox.learning{border-color:var(--sim);box-shadow:0 0 0 3px var(--sim-soft)}
   .qbox.live{border-color:var(--real);box-shadow:0 0 0 3px var(--real-soft)}
-  .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:0.25rem;margin-bottom:0.3125rem}
-  .qhead b{font-size:0.875rem;font-weight:700}
-  .qhead .hint{font-size:0.75rem}
-  .qtable{display:grid;grid-template-columns:1.875rem repeat(7,1fr);gap:2px;font-size:0.6875rem}
-  .qtable .h{color:var(--faint);text-align:center;align-self:end;line-height:1.15;padding-bottom:1px}
+  .qtable{display:grid;grid-template-columns:1.75rem repeat(7,1fr);gap:2px;font-size:0.6875rem}
+  .qtable .h{color:var(--faint);text-align:center;align-self:end;line-height:1.15;padding-bottom:1px;white-space:nowrap}
   .qtable .h.mid{color:var(--ink);font-weight:600}
   .qtable .rh{color:var(--faint);display:flex;align-items:center;line-height:1.15}
-  .qtable .c{height:1.3125rem;display:flex;align-items:center;justify-content:center;border-radius:0.25rem;background:#F3F4F7;color:#C2C7D0}
+  .qtable .c{height:1.375rem;display:flex;align-items:center;justify-content:center;border-radius:0.25rem;background:#F3F4F7;color:#C2C7D0;cursor:pointer}
   .qtable .c svg{width:0.875rem;height:0.625rem;display:block}
-  .qtable .h{white-space:nowrap;overflow:visible}
   .qtable .c.big{background:var(--ink);color:#fff}
   .qtable .c.small{background:#DFE3EA;color:var(--ink)}
   .qtable .c.lvl{background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);color:var(--sub)}
   .qtable .c.cur{box-shadow:0 0 0 2px var(--ball)}
   .qtable .c.upd{box-shadow:inset 0 0 0 2px var(--sim)}
-  .qnote{font-size:0.6875rem;color:var(--sub);margin-top:0.3125rem;line-height:1.4}
-  .qnote svg{width:0.875rem;height:0.625rem;vertical-align:-1px}
-  .qnote .k{display:inline-flex;align-items:center;justify-content:center;width:1.125rem;height:0.875rem;border-radius:3px;margin:0 1px;vertical-align:-2px}
-  .qnote .k.big{background:var(--ink);color:#fff} .qnote .k.small{background:#DFE3EA;color:var(--ink)}
-  .gap{border-top:1px solid var(--line);padding-top:0.5rem}
-  .gap .gtitle{display:flex;justify-content:space-between;align-items:baseline}
-  .gap .gtitle span{font-size:0.8125rem;font-weight:650}
-  .gap .gtitle b{font-size:1.625rem;font-weight:750;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.1}
-  .gap .gtitle b small{font-size:0.8125rem;font-weight:600;margin-left:1px}
+  .qtable .c.sel{outline:2px solid var(--ink);outline-offset:1px}
+  .qpop{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:0.625rem;box-shadow:0 8px 28px rgba(28,34,48,.16);padding:0.5rem 0.625rem;font-size:0.75rem;min-width:11rem}
+  .qpop .t{font-weight:600;margin-bottom:0.25rem}
+  .qpop .b{display:grid;grid-template-columns:auto 5rem 2.25rem;white-space:nowrap;gap:0.375rem;align-items:center;margin-top:2px;color:var(--sub)}
+  .qpop .b i{display:block;height:0.5rem;background:#DFE3EA;border-radius:99px}
+  .qpop .b.best{color:var(--ink);font-weight:600} .qpop .b.best i{background:var(--ink)}
+  .qpop .b span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .gap{margin-top:1rem}
+  .gap.off{visibility:hidden}
+  .gtitle{display:flex;justify-content:space-between;align-items:baseline}
+  .gtitle span{font-size:0.8125rem;font-weight:650;color:var(--sub)}
+  .gtitle b{font-size:1.625rem;font-weight:750;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .gtitle b small{font-size:0.8125rem;font-weight:600;margin-left:1px}
   .grow{display:grid;grid-template-columns:1.75rem minmax(0,1fr) 2.5rem;align-items:center;gap:0.4375rem;margin-top:0.3125rem;font-size:0.75rem;color:var(--sub)}
   .grow .gt{height:0.5rem;background:var(--line2);border-radius:99px;overflow:hidden}
   .grow .gt i{display:block;height:100%;width:0;border-radius:99px;transition:width .35s ease}
   .grow.s .gt i{background:var(--sim)} .grow.r .gt i{background:var(--real)}
   .grow b{text-align:right;font-variant-numeric:tabular-nums;font-size:0.8125rem}
   .grow.s b{color:var(--sim)} .grow.r b{color:var(--real)}
-  .gnote{font-size:0.75rem;color:var(--sub);margin-top:0.375rem;line-height:1.4}
-  .hist{min-height:0;overflow:auto}
+
+  /* 실물 카메라 */
+  .stage{position:relative;background:#151A22;border-radius:0.75rem;overflow:hidden;aspect-ratio:4/3;width:100%}
+  .stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  .stage.zoomed canvas{cursor:grab}
+  .stage .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8D96A5;font-size:0.875rem;pointer-events:none}
+  .zoomCtl{position:absolute;left:0.5rem;bottom:0.5rem;display:flex;align-items:center;gap:1px;padding:2px;background:rgba(21,26,34,.8);border-radius:0.4375rem;color:#fff}
+  .zoomCtl button{border:none;background:none;color:#fff;font-size:1rem;font-weight:600;line-height:1;min-width:1.875rem;height:1.75rem;padding:0 0.375rem;border-radius:0.3125rem;cursor:pointer}
+  .zoomCtl button:disabled{opacity:.35}
+  .zoomCtl #zVal{font-size:0.8125rem;min-width:2.875rem}
+  .zoomCtl .zHint{font-size:0.75rem;color:#C8D1E6;padding:0 0.5rem 0 0.25rem;white-space:nowrap}
+  .obs{display:flex;justify-content:space-between;font-size:0.75rem;color:var(--faint);margin-top:0.25rem}
+  .swatch{display:inline-block;width:1.25rem;height:1.25rem;border-radius:50%;border:1px solid var(--line);background:var(--line2);flex:none}
+  .setupFace{border:1px solid var(--line);border-radius:0.75rem;padding:0.625rem 0.75rem;background:var(--paper);margin-top:0.5rem}
+  .setupGrid{display:grid;grid-template-columns:1.25rem minmax(0,1fr);gap:0.5rem;align-items:center}
+  .setupGrid .k{display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;border-radius:50%;border:1.5px solid #C5CBD4;font-size:0.6875rem;font-weight:700;color:var(--sub)}
+  .setupGrid .k.done{background:var(--real);border-color:var(--real);color:#fff}
+  .setupFace .msg:empty{display:none}
+
+  /* 고급: 오른쪽 서랍 */
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(30rem, 92vw);z-index:40;background:var(--paper);border-left:1px solid var(--line);box-shadow:-12px 0 36px rgba(28,34,48,.12);overflow:auto;padding:0.75rem 1rem 1.5rem}
+  .drawer .dh{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-0.75rem;background:var(--paper);padding:0.5rem 0;margin-top:-0.5rem;border-bottom:1px solid var(--line2)}
+  .drawer .dh b{font-size:0.9375rem}
+  .grid4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.375rem 0.625rem}
+  .grid4 label{display:flex;flex-direction:column;gap:2px;font-size:0.75rem;color:var(--sub);line-height:1.25}
+  .grid4 input{width:100%;color:var(--ink);font-size:0.8125rem}
+  .vals{font-size:0.8125rem;color:var(--sub);margin-bottom:0.375rem} .vals b{color:var(--ink);font-weight:600}
+  .loop{display:flex;align-items:center;gap:0.25rem;flex-wrap:wrap;margin:0.25rem 0 0.375rem}
+  .loop span{padding:0.125rem 0.5rem;border-radius:999px;background:var(--line2);font-size:0.75rem;color:var(--sub)}
+  .loop span.on{background:var(--sim);color:#fff}
+  .loop i{font-style:normal;color:var(--faint)}
+  .stepBox{margin-top:0.375rem;background:#FAFBFC;border:1px solid var(--line2);border-radius:0.5rem;padding:0.375rem 0.625rem;font-size:0.8125rem;line-height:1.65}
+  .stepBox .ex{color:var(--warn);font-weight:600} .stepBox .math{color:var(--sub);font-family:ui-monospace,Consolas,monospace;font-size:0.78rem}
+  .angBig{font-size:1rem;font-weight:700;min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
+  .log{height:7rem;overflow:auto;background:#FAFBFC;border:1px solid var(--line2);border-radius:0.5rem;padding:0.5rem;font-family:ui-monospace,Consolas,monospace;font-size:0.75rem}
+  .log .out{color:var(--sim)} .log .in{color:var(--real)} .log .sys{color:var(--sub)} .log .lost{color:var(--bad)}
   .hist table{width:100%;border-collapse:collapse;font-size:0.75rem;font-variant-numeric:tabular-nums}
   .hist th{color:var(--faint);font-weight:500;text-align:right;padding:0.0625rem 0.25rem}
   .hist td{text-align:right;padding:0.125rem 0.25rem;border-top:1px solid var(--line2)}
   .hist th:first-child,.hist td:first-child{text-align:left}
-  .hist td.s{color:var(--sim);font-weight:600} .hist td.r{color:var(--real);font-weight:600}
-  .hist td.g{color:var(--sub)}
-  .hist .empty{display:none}
-  .pick{margin-top:0.375rem;font-size:0.75rem;color:var(--sub);display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start;line-height:1.4}
+  .hist td.s{color:var(--sim);font-weight:600} .hist td.r{color:var(--real);font-weight:600} .hist td.g{color:var(--sub)}
+  .pick{margin-top:0.375rem;font-size:0.75rem;color:var(--sub);display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap}
   .pick b{color:var(--ink)}
 
-  /* 자세히 (평소엔 접어 둠) */
-  details.more{margin-top:0.75rem;border-top:1px solid var(--line2);padding-top:0.4375rem}
-  details.more>summary{cursor:pointer;font-size:0.8125rem;color:var(--sub);list-style:none;display:flex;align-items:center;gap:0.375rem}
-  details.more>summary:hover{color:var(--ink)}
-  details.more>summary::-webkit-details-marker{display:none}
-  details.more>summary::before{content:'';width:0.375rem;height:0.375rem;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 0.125rem;transition:transform .15s}
-  details.more[open]>summary::before{transform:rotate(45deg)}
-  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.375rem 0.625rem;margin-top:0.375rem}
-  .grid4 label{display:flex;flex-direction:column;gap:2px;font-size:0.75rem;color:var(--sub);line-height:1.25}
-  .grid4 input{width:100%;color:var(--ink);font-size:0.8125rem;padding:0.3125rem 0.5rem}
-  .loop{display:flex;align-items:center;gap:0.25rem;flex-wrap:wrap;margin:0.375rem 0}
-  .loop span{padding:0.125rem 0.5rem;border-radius:999px;background:var(--line2);font-size:0.75rem;color:var(--sub);white-space:nowrap}
-  .loop span.on{background:var(--sim);color:#fff}
-  .loop i{font-style:normal;color:var(--faint)}
-  .stepBox{margin-top:0.375rem;background:#FAFBFC;border:1px solid var(--line2);border-radius:0.5rem;padding:0.375rem 0.625rem;font-size:0.8125rem;line-height:1.65}
-  .stepBox b{color:var(--ink)} .stepBox .ex{color:var(--warn);font-weight:600} .stepBox .math{color:var(--sub);font-family:ui-monospace,Consolas,monospace;font-size:0.78rem}
-  .log{height:7rem;overflow:auto;margin-top:0.375rem;background:#FAFBFC;border:1px solid var(--line2);border-radius:0.5rem;padding:0.5rem;font-family:ui-monospace,Consolas,monospace;font-size:0.75rem}
-  .log .out{color:var(--sim)} .log .in{color:var(--real)} .log .sys{color:var(--sub)} .log .lost{color:var(--bad)}
-  ol.steps{margin:0.25rem 0 0.5rem;padding-left:1.25rem;color:var(--sub);font-size:0.8125rem}
-  .lostNote{position:fixed;right:1rem;bottom:1rem;z-index:20;max-width:26rem;background:var(--warn-soft);border:1px solid #EBD3A3;border-radius:0.625rem;padding:0.5rem 2rem 0.5rem 0.75rem;font-size:0.8125rem;line-height:1.5;box-shadow:0 6px 24px rgba(28,34,48,.12)}
-  .lostNote b{display:block;font-size:0.875rem;margin-bottom:0.125rem}
+  /* 안내 창 (오른쪽 아래, 한 장씩) */
+  .tour{position:fixed;left:1rem;bottom:1rem;z-index:35;width:20rem;background:var(--paper);border:1px solid var(--line);border-radius:0.75rem;box-shadow:0 10px 32px rgba(28,34,48,.16);padding:0.75rem 0.875rem 0.625rem}
+  .tour .tt{font-weight:700;font-size:0.9375rem;margin-bottom:0.25rem}
+  .tour .tx{font-size:0.8125rem;color:var(--sub);min-height:2.6em;line-height:1.55}
+  .tour .tn{display:flex;align-items:center;justify-content:space-between;margin-top:0.5rem;font-size:0.75rem;color:var(--faint)}
+  .tour .x{position:absolute;top:0.375rem;right:0.375rem;border:none;background:none;color:var(--faint);font-size:1rem;cursor:pointer}
+  .tourOn{box-shadow:0 0 0 3px var(--ball)!important;border-radius:0.75rem}
+  .lostNote{position:fixed;left:1rem;bottom:1rem;z-index:20;max-width:22rem;background:var(--warn-soft);border:1px solid #EBD3A3;border-radius:0.625rem;padding:0.5rem 2rem 0.5rem 0.75rem;font-size:0.8125rem}
   .lostNote ol{margin:0.25rem 0 0;padding-left:1.125rem}
-  .lostNote .x{position:absolute;top:0.25rem;right:0.25rem;border:none;background:none;color:var(--sub);font-size:1.0625rem;line-height:1;padding:0.125rem 0.375rem;cursor:pointer;border-radius:0.25rem}
+  .lostNote .x{position:absolute;top:0.25rem;right:0.25rem;border:none;background:none;color:var(--sub);font-size:1rem;cursor:pointer}
 
-  /* 도움말 창 */
-  dialog#helpDlg{border:none;border-radius:var(--radius);padding:0;width:min(62rem, 94vw);max-height:90vh;box-shadow:0 18px 60px rgba(28,34,48,.25);color:var(--ink)}
-  dialog#helpDlg::backdrop{background:rgba(21,26,34,.45)}
-  .dlgHead{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1.25rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--paper)}
-  .help{padding:0.5rem 1.25rem 1.25rem;column-count:2;column-gap:2rem}
-  .help h3{margin:0.875rem 0 0.25rem;break-after:avoid}
-  .help p,.help li{font-size:0.8125rem;break-inside:avoid}
-  .help ol,.help ul{padding-left:1.25rem;margin:0.25rem 0}
-  .note{background:var(--warn-soft);border-radius:0.625rem;padding:0.625rem 0.75rem;font-size:0.8125rem;margin:0.625rem 0;break-inside:avoid}
-
-
-  /* 간단하게: 카드마다 버튼 한 줄, 글은 짧게 */
-  header .push{flex:1}
-  .acts{display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;margin-top:0.75rem}
-  .bn{display:inline-flex;align-items:center;justify-content:center;width:1.125rem;height:1.125rem;border-radius:50%;background:rgba(255,255,255,.28);font-size:0.6875rem;font-weight:700;margin-right:0.4375rem;vertical-align:1px}
-  .btn:not(.primary) .bn{background:var(--line2);color:var(--sub)}
-  .kv{margin-top:0.5rem}
-  .msg.hint{color:var(--sub)}
-  details.more.hist{margin-top:0;border-top:none;padding-top:0}
-  .world .whead h2{font-size:1.125rem}
-  .setupFace .msg:empty{display:none}
-  @media (prefers-reduced-motion:reduce){.btn.next,.xfer.flash .dot{animation:none}}
-  /* 넓은 화면: 스크롤 없이 한 화면 */
+  @media (prefers-reduced-motion:reduce){.sbtn.next,#ribbons .fl.go{animation:none}}
   @media (min-width:961px){
     html,body{height:100%;overflow:hidden}
     body{display:flex;flex-direction:column}
     main.flow{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
-    .world{overflow-y:auto;overflow-x:hidden}
-    .real .stage{width:min(100%, calc((100vh - 24.5rem) * 4 / 3))}
-    .real.setup .stage{width:min(100%, calc((100vh - 26rem) * 4 / 3))}
+    .real .stage{width:min(100%, calc((100vh - 12.5rem) * 4 / 3));margin:0 auto}
+    .real.setup .stage{width:min(100%, calc((100vh - 23rem) * 4 / 3))}
   }
   @media (max-width:960px){
-    main.flow{grid-template-columns:1fr;padding:0.5rem 0.75rem 2rem}
-    header.top{flex-wrap:wrap}
-    .nextHint{margin-left:0;order:3;width:100%}
-    .xline{width:2px;height:2.5rem;border-top:none;border-left:2px dashed currentColor;margin:0.375rem auto}
-    .xline::after,.xline .dot{display:none}
-    .grid4{grid-template-columns:1fr 1fr}
-    .help{column-count:1}
+    header.bar{flex-wrap:wrap}
+    main.flow{grid-template-columns:1fr;gap:1.5rem;padding:0.75rem}
+    #ribbons{display:none}
   }
 </style>
 </head>
 <body>
-<header class="top">
+<header class="bar">
   <div class="ttl">공 세우기 강화학습</div>
+  <nav class="steps" aria-label="단계">
+    <button class="sbtn r" id="setupBtn" aria-expanded="false"><span class="sn">0</span><span class="lb">준비</span><span class="dots"><span class="chip" id="chipDev"><span class="dot"></span><span class="t"></span></span><span class="chip" id="chipMb"><span class="dot"></span><span class="t"></span></span></span></button>
+    <button class="sbtn r" id="autoMeas"><span class="sn">1</span>재기</button>
+    <button class="sbtn s play" id="trainBtn"><span class="sn"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg></span>2 학습</button>
+    <button class="sbtn s" id="runBtn"><span class="sn">3</span>실행</button>
+    <button class="sbtn r" id="fitBtn" disabled><span class="sn">4</span>고치기</button>
+    <button class="sbtn stop" id="stopAll" hidden><span class="sn">■</span>멈춤</button>
+  </nav>
+  <div class="ep"><small>판</small><b id="epN">000,000</b></div>
   <div class="nextHint" id="nextHint" hidden></div>
   <span class="push"></span>
-  <button class="btn ghost small" id="helpBtn">도움말</button>
-  <button class="btn ghost small" id="resetAll">처음부터</button>
+  <button class="btn ghost small" id="advBtn">고급</button>
+  <button class="btn ghost small" id="helpBtn" title="안내">?</button>
 </header>
 
 <main class="flow">
+  <svg id="ribbons" aria-hidden="true"></svg>
   <!-- 가상 -->
-  <section class="world sim" aria-label="가상">
-    <div class="whead"><span class="wdot"></span><h2>가상</h2><span class="badge push" id="paramBadge">기본값</span></div>
-    <canvas class="simcv" id="simCv" width="640" height="250" aria-label="가상 트랙"></canvas>
-    <div class="acts">
-      <button class="btn primary big" id="trainBtn"><span class="bn">2</span>학습하기</button>
-      <button class="btn" id="simPlay" disabled>가상에서 해 보기</button>
+  <section class="col sim" aria-label="가상">
+    <div class="lab"><span class="wdot"></span>가상</div>
+    <div class="simwrap">
+      <canvas class="simcv" id="simCv" width="640" height="250" aria-label="가상 트랙"></canvas>
+      <button class="mini" id="simPlay" disabled>해 보기</button>
     </div>
     <div class="progress" aria-hidden="true"><div id="trainBar"></div></div>
-    <div class="kv"><span>가상 점수</span><b id="simScore" class="none">—</b></div>
-    <div class="msg hint" id="trainText" aria-live="polite"></div>
+    <div class="score"><span>가상 점수</span><b id="simScore" class="none">—</b><span class="hint" id="trainText" aria-live="polite"></span></div>
     <div class="msg" id="spMsg"></div>
-    <details class="more" id="simMore"><summary>고급</summary>
-      <h4>학습 곡선</h4>
-      <canvas class="simcv" id="curveCv" width="640" height="175" aria-label="학습 곡선"></canvas>
-      <h4>한 걸음씩 보기</h4>
-      <div class="loop"><span id="lpS">상황</span><i>→</i><span id="lpA">행동</span><i>→</i><span id="lpR">보상</span><i>→</i><span id="lpU">점수표 고치기</span><i>↺</i></div>
-      <div class="row wrap"><button class="btn small" id="stepOne">한 걸음</button><button class="btn small" id="stepAuto">천천히 계속</button><button class="btn small" id="stepReset">학습한 점수표로</button><label class="tog"><input type="checkbox" id="stepMath"> 계산식</label><span class="hint" id="stepInfo"></span></div>
-      <div class="stepBox" id="stepBox">빈 점수표로 0.1초씩 연습</div>
-      <h4>가상 트랙 값</h4>
-      <div class="vals" id="spSum"></div>
-      <div class="grid4">
-        <label>왼쪽으로 크게<input type="number" id="sp_aL" step="1" min="0" max="180"></label>
-        <label>오른쪽으로 크게<input type="number" id="sp_aR" step="1" min="0" max="180"></label>
-        <label>수평 명령<input type="number" id="sp_aC" step="1" min="0" max="180"></label>
-        <label>실제 수평<input type="number" id="sp_mid" step="0.5" min="0" max="180"></label>
-        <label>구르기 시작(°)<input type="number" id="sp_start" step="0.1" min="0.1" max="10"></label>
-        <label>지연(초)<input type="number" id="sp_lat" step="0.01" min="0" max="0.6"></label>
-        <label>공 지름(mm)<input type="number" id="sp_ball" step="1" min="16" max="46"></label>
-        <label>끈적임<input type="number" id="sp_sticky" step="0.1" min="1" max="10"></label>
-        <label>끝 붙음(°)<input type="number" id="sp_endStick" step="0.1" min="0" max="5"></label>
-      </div>
-      <div class="row wrap" style="margin-top:0.5rem">
-        <label class="tog"><input type="checkbox" id="spDR"> 값 흔들기</label>
-        <label class="tog"><input type="checkbox" id="spQuant"> 서보 계단</label>
-        <button class="btn small" id="spDefault">기본값</button>
-        <button class="btn small" id="qClear">점수표 지우기</button>
-      </div>
-      <div class="hint" id="actInfo" style="margin-top:0.375rem"></div>
-    </details>
   </section>
 
-  <!-- 사이 -->
-  <div class="bridge" aria-label="가상과 실물 사이">
-    <div class="xfer toSim" id="arrMeas">
-      <div class="xlab"><span class="xn">1</span>잰 값</div>
-      <div class="xline"><i class="dot"></i></div>
-      <div class="xval" id="arrMeasVal" hidden></div>
-    </div>
-    <div class="qbox" id="qbox">
-      <div class="qhead"><b>점수표</b><span class="hint" id="qState"></span></div>
-      <div class="qtable" id="qtable"></div>
-      <div class="qnote" id="qNote" hidden></div>
-    </div>
-    <div class="xfer toReal" id="arrMove">
-      <div class="xlab"><span class="xn">3</span>점수표 옮기기</div>
-      <div class="xline"><i class="dot"></i></div>
-    </div>
-    <div class="xfer toSim" id="arrFit">
-      <div class="xlab"><span class="xn">4</span>실행 기록</div>
-      <div class="xline"><i class="dot"></i></div>
-    </div>
+  <!-- 점수표, 현실 격차 -->
+  <section class="col mid" aria-label="점수표">
+    <div class="lab">점수표<span class="hint push" id="qState" style="font-weight:500;letter-spacing:0"></span></div>
+    <div class="qbox" id="qbox"><div class="qtable" id="qtable"></div></div>
     <div class="gap" id="gapBox">
       <div class="gtitle"><span>현실 격차</span><b id="gapV">—</b></div>
       <div class="grow s"><span>가상</span><span class="gt"><i id="gSim"></i></span><b id="gSimV">—</b></div>
       <div class="grow r"><span>실물</span><span class="gt"><i id="gReal"></i></span><b id="gRealV">—</b></div>
-      <div class="gnote" id="gNote" hidden></div>
+      <div class="msg hint" id="gNote"></div>
     </div>
-    <details class="more hist" id="histMore"><summary>기록</summary><div id="hist"></div></details>
-  </div>
+    <div hidden><div id="arrMeas"></div><div id="arrMove"></div><div id="arrFit"></div><div id="arrMeasVal"></div><div id="qNote"></div></div>
+  </section>
 
   <!-- 실물 -->
-  <section class="world real" id="realCard" aria-label="실물">
-    <div class="whead"><span class="wdot"></span><h2>실물</h2>
-      <span class="chip push" id="chipDev"><span class="dot"></span><span class="t">카메라</span></span>
-      <span class="chip" id="chipMb"><span class="dot"></span><span class="t">micro:bit</span></span>
-      <button class="btn small" id="setupBtn" aria-expanded="false">준비</button>
-    </div>
+  <section class="col real" id="realCard" aria-label="실물">
+    <div class="lab"><span class="wdot"></span>실물</div>
     <div class="stage" id="stage">
       <canvas id="cv" width="640" height="480" aria-label="카메라 화면"></canvas>
       <video id="video" playsinline muted hidden></video>
@@ -329,9 +260,12 @@
         <button id="zOut" aria-label="축소">−</button><button id="zVal" title="원래 크기">1×</button><button id="zIn" aria-label="확대">+</button><span class="zHint" id="zHint" hidden>끌어서 옮기기</span>
       </div>
     </div>
-    <div class="row between wrap"><span class="hint" id="obsText">공: —</span><span class="hint" id="angText">서보: —</span></div>
-
-    <!-- 준비 -->
+    <div id="mainFace">
+      <div class="score"><span>실물 점수</span><b id="runScore" class="none">—</b><span class="hint" id="runText"></span></div>
+      <div class="msg hint" id="autoText" aria-live="polite"></div>
+      <div class="msg" id="runMsg"></div>
+      <div class="msg" id="fitText"></div>
+    </div>
     <div class="setupFace" id="setupFace" hidden>
       <div class="setupGrid">
         <span class="k" id="k1">1</span>
@@ -352,115 +286,89 @@
       <div class="msg" id="endText"></div>
       <div class="row" style="justify-content:flex-end"><button class="btn small" id="setupDone">닫기</button></div>
     </div>
-
-    <div id="mainFace">
-      <div class="acts">
-        <button class="btn primary" id="autoMeas"><span class="bn">1</span>자동으로 재기</button><button class="btn" id="autoStop" disabled>멈춤</button>
-      </div>
-      <div class="msg hint" id="autoText" aria-live="polite"></div>
-      <div class="acts">
-        <button class="btn primary big" id="runBtn"><span class="bn">3</span>실행</button>
-        <button class="btn big" id="stopBtn" disabled>멈춤</button>
-        <select id="runSecs" aria-label="실행 시간"><option value="20">20초</option><option value="30">30초</option><option value="0">계속</option></select>
-        <select id="runFrom" aria-label="공 출발"><option value="both">양쪽 끝</option><option value="left">왼쪽 끝</option><option value="right">오른쪽 끝</option><option value="here">지금 자리</option></select>
-      </div>
-      <div class="kv"><span>실물 점수</span><b id="runScore" class="none">—</b><span class="hint" id="runText"></span></div>
-      <div class="msg" id="runMsg"></div>
-      <div class="acts">
-        <button class="btn" id="fitBtn" disabled><span class="bn">4</span>가상 고치기</button><span class="hint" id="runsInfo"></span>
-      </div>
-      <div class="msg" id="fitText"></div>
-      <details class="more" id="realMore"><summary>고급</summary>
-        <h4>손으로 재기</h4>
-        <div class="row wrap">
-          <button class="btn small" id="mMinus" aria-label="서보 1도 내리기">−1°</button>
-          <span class="angBig" id="mAng">A90</span>
-          <button class="btn small" id="mPlus" aria-label="서보 1도 올리기">+1°</button>
-          <button class="btn small" id="mLevel">수평</button>
-          <button class="btn small" id="mSetL">왼쪽으로 기록</button>
-          <button class="btn small" id="mSetR">오른쪽으로 기록</button>
-        </div>
-        <div class="msg" id="mMove" aria-live="polite"></div>
-        <div class="grid4">
-          <label>왼쪽 출발 각도<input type="number" id="m_aL" step="1" min="0" max="180"></label>
-          <label>오른쪽 출발 각도<input type="number" id="m_aR" step="1" min="0" max="180"></label>
-          <label>끈적임<input type="number" id="m_sticky" step="0.1" min="1" max="10"></label>
-          <label>지연(초)<input type="number" id="m_lat" step="0.01" min="0" max="0.6"></label>
-        </div>
-        <div class="row wrap" style="margin-top:0.375rem"><button class="btn small" id="applyBtn">가상에 넣기</button><button class="btn small" id="latBtn">지연 재기</button><button class="btn small" id="measClear">잰 값 지우기</button></div>
-        <div class="hint" id="mSummary" style="margin-top:0.25rem"></div>
-        <div class="msg" id="applyMsg"></div>
-        <div class="msg" id="latText"></div>
-        <h4>실물과 가상 비교</h4>
-        <canvas class="simcv" id="fitCv" width="640" height="220" hidden aria-label="실물 공 위치와 가상 공 위치"></canvas>
-        <div class="row wrap" style="margin-top:0.375rem"><button class="btn small" id="runsClear" disabled>실행 기록 지우기</button></div>
-        <h4>micro:bit <span class="hint" id="mbState" style="font-weight:400"></span></h4>
-        <div class="log" id="log" aria-live="off"></div>
-      </details>
-    </div>
   </section>
 </main>
+
+<!-- 고급 -->
+<aside class="drawer" id="drawer" hidden aria-label="고급">
+  <div class="dh"><b>고급</b><button class="btn small" id="advClose">닫기</button></div>
+  <div class="row" style="margin-bottom:0.25rem"><button class="btn small" id="resetAll">처음부터</button></div>
+  <h4>실행</h4>
+  <div class="row wrap">
+    <label class="tog">시간 <select id="runSecs" aria-label="실행 시간"><option value="20">20초</option><option value="30">30초</option><option value="0">계속</option></select></label>
+    <label class="tog">출발 <select id="runFrom" aria-label="공 출발"><option value="both">양쪽 끝</option><option value="left">왼쪽 끝</option><option value="right">오른쪽 끝</option><option value="here">지금 자리</option></select></label>
+    <button class="btn small" id="autoStop" disabled hidden>멈춤</button><button class="btn small" id="stopBtn" disabled hidden>멈춤</button>
+  </div>
+  <h4>학습 곡선</h4>
+  <canvas class="simcv" id="curveCv" width="640" height="150" aria-label="학습 곡선"></canvas>
+  <h4>기록</h4>
+  <div class="hist" id="hist"></div>
+  <div class="row wrap" style="margin-top:0.375rem"><span class="hint" id="runsInfo"></span><button class="btn small" id="runsClear" disabled>기록 지우기</button></div>
+  <h4>한 걸음씩</h4>
+  <div class="loop"><span id="lpS">상황</span><i>→</i><span id="lpA">행동</span><i>→</i><span id="lpR">보상</span><i>→</i><span id="lpU">점수표 고치기</span><i>↺</i></div>
+  <div class="row wrap"><button class="btn small" id="stepOne">한 걸음</button><button class="btn small" id="stepAuto">천천히 계속</button><button class="btn small" id="stepReset">학습한 점수표로</button><label class="tog"><input type="checkbox" id="stepMath"> 계산식</label><span class="hint" id="stepInfo"></span></div>
+  <div class="stepBox" id="stepBox">빈 점수표로 0.1초씩 연습</div>
+  <h4>가상 트랙 값 <span class="badge" id="paramBadge">기본값</span></h4>
+  <div class="vals" id="spSum"></div>
+  <div class="grid4">
+    <label>왼쪽으로 크게<input type="number" id="sp_aL" step="1" min="0" max="180"></label>
+    <label>오른쪽으로 크게<input type="number" id="sp_aR" step="1" min="0" max="180"></label>
+    <label>수평 명령<input type="number" id="sp_aC" step="1" min="0" max="180"></label>
+    <label>실제 수평<input type="number" id="sp_mid" step="0.5" min="0" max="180"></label>
+    <label>구르기 시작(°)<input type="number" id="sp_start" step="0.1" min="0.1" max="10"></label>
+    <label>끝 붙음(°)<input type="number" id="sp_endStick" step="0.1" min="0" max="5"></label>
+    <label>지연(초)<input type="number" id="sp_lat" step="0.01" min="0" max="0.6"></label>
+    <label>끈적임<input type="number" id="sp_sticky" step="0.1" min="1" max="10"></label>
+    <label>공 지름(mm)<input type="number" id="sp_ball" step="1" min="16" max="46"></label>
+  </div>
+  <div class="row wrap" style="margin-top:0.5rem">
+    <label class="tog"><input type="checkbox" id="spDR"> 값 흔들기</label>
+    <label class="tog"><input type="checkbox" id="spQuant"> 서보 계단</label>
+    <button class="btn small" id="spDefault">기본값</button>
+    <button class="btn small" id="qClear">점수표 지우기</button>
+  </div>
+  <div class="hint" id="actInfo" style="margin-top:0.375rem"></div>
+  <h4>손으로 재기</h4>
+  <div class="row wrap">
+    <button class="btn small" id="mMinus" aria-label="서보 1도 내리기">−1°</button>
+    <span class="angBig" id="mAng">A90</span>
+    <button class="btn small" id="mPlus" aria-label="서보 1도 올리기">+1°</button>
+    <button class="btn small" id="mLevel">수평</button>
+    <button class="btn small" id="mSetL">왼쪽으로 기록</button>
+    <button class="btn small" id="mSetR">오른쪽으로 기록</button>
+  </div>
+  <div class="msg" id="mMove" aria-live="polite"></div>
+  <div class="grid4">
+    <label>왼쪽 출발 각도<input type="number" id="m_aL" step="1" min="0" max="180"></label>
+    <label>오른쪽 출발 각도<input type="number" id="m_aR" step="1" min="0" max="180"></label>
+    <label>끈적임<input type="number" id="m_sticky" step="0.1" min="1" max="10"></label>
+    <label>지연(초)<input type="number" id="m_lat" step="0.01" min="0" max="0.6"></label>
+  </div>
+  <div class="row wrap" style="margin-top:0.375rem"><button class="btn small" id="applyBtn">가상에 넣기</button><button class="btn small" id="latBtn">지연 재기</button><button class="btn small" id="measClear">잰 값 지우기</button></div>
+  <div class="hint" id="mSummary"></div>
+  <div class="msg" id="applyMsg"></div>
+  <div class="msg" id="latText"></div>
+  <h4>실물과 가상 비교</h4>
+  <canvas class="simcv" id="fitCv" width="640" height="220" hidden aria-label="실물 공 위치와 가상 공 위치"></canvas>
+  <h4>micro:bit <span class="hint" id="mbState" style="font-weight:400"></span></h4>
+  <div class="obs"><span id="obsText">공: —</span><span id="angText">서보: —</span></div>
+  <div class="log" id="log" aria-live="off"></div>
+</aside>
+
+<!-- 안내 창 -->
+<div class="tour" id="tour" hidden role="dialog" aria-label="안내">
+  <button class="x" id="tourX" title="닫기">×</button>
+  <div class="tt" id="tourT"></div>
+  <div class="tx" id="tourTx"></div>
+  <div class="tn"><button class="btn small" id="tourPrev">◀</button><span id="tourN"></span><button class="btn small" id="tourNext">▶</button></div>
+</div>
+<div class="qpop" id="qpop" hidden></div>
 
 <div class="lostNote" id="mbLost" role="status" hidden>
   <b>micro:bit 다시 켜짐 <span id="mbLostCount"></span></b>
   <ol><li>Ring:bit 건전지와 전원 스위치</li><li>판이 기울 때 걸리는 곳</li><li>노트북 본체 USB에 바로 연결</li></ol>
   <button class="x" id="mbLostX" title="닫기">×</button>
 </div>
-
-<dialog id="helpDlg" aria-labelledby="helpTitle">
-  <div class="dlgHead"><b id="helpTitle">도움말</b><button class="btn small" id="helpClose">닫기</button></div>
-  <div class="help">
-    <h3>배우는 것</h3>
-    <ul>
-      <li>피지컬 AI 강화학습: 가상에서 배우고, 배운 것을 실물로 옮김(sim-to-real)</li>
-      <li>현실 격차: 가상 점수와 실물 점수의 차이</li>
-    </ul>
-    <h3>순서</h3>
-    <ol>
-      <li><b>준비</b>: 카메라(눈), micro:bit와 서보(손), 공 색, 트랙 양 끝</li>
-      <li><b>① 자동으로 재기</b>: 실제 수평, 구르기 시작 기울기, 지연을 재서 가상 트랙에 넣음(시스템 식별)</li>
-      <li><b>② 학습하기</b>: 가상 트랙에서 8만 판 연습(가상 약 222시간), 20초 안팎</li>
-      <li><b>③ 실행</b>: 가상에서 만든 점수표를 그대로 실물에 씀. 실물에서는 학습 없음. 양쪽 끝에서 20초씩</li>
-      <li><b>④ 가상 고치기</b>: 실행 기록에 맞게 가상 트랙 값을 고침 → ②로</li>
-    </ol>
-    <h3>점수</h3>
-    <ul>
-      <li>20초 중 마지막 10초</li>
-      <li>트랙 5칸: 가운데 칸 1점, 바로 옆 칸 0.5점, 양 끝 칸 0점</li>
-      <li>가상 점수와 실물 점수 같은 기준</li>
-    </ul>
-    <h3>강화학습</h3>
-    <ul>
-      <li>상태: 공 위치 7칸 × 움직임 5가지 = 35가지</li>
-      <li>행동: 왼쪽으로 크게, 조금, 수평, 오른쪽으로 조금, 크게</li>
-      <li>보상: 가운데에 가까울수록 1, 각도를 바꾸면 조금 감점</li>
-      <li>정책: 점수표에서 점수가 가장 높은 행동</li>
-      <li>탐험과 활용: 처음엔 아무 행동이나, 점점 배운 대로</li>
-      <li>점수표 고치기(SARSA): 받은 보상과 다음 상황 점수로 조금씩</li>
-      <li>현실 격차 줄이기: 실물을 재서 가상 고치기(①, ④), 값 흔들기(도메인 무작위화)</li>
-    </ul>
-    <h3>점수표 읽기</h3>
-    <ul>
-      <li>가로: 공 위치(왼쪽 끝 ~ 오른쪽 끝)</li>
-      <li>세로: 공 움직임(← 빠르게, ← 천천히, 멈춤, → 천천히, → 빠르게)</li>
-      <li>진한 칸: 크게 기울이기, 옅은 칸: 조금, −: 수평</li>
-      <li>주황 테두리: 지금 쓰는 칸</li>
-    </ul>
-    <h3>마이크로덕과 비교</h3>
-    <ul>
-      <li>같은 틀: 가상에서 강화학습, 정책을 실물로 옮김, 서보 모델(시스템 식별)</li>
-      <li>차이: 신경망과 GPU 대 칸 175개 점수표와 브라우저</li>
-    </ul>
-    <h3>하드웨어</h3>
-    <ul>
-      <li>트랙: 레고 8×16 판, 타일 2×6 ×7, 벽 1×8 ×4, 끝막이 1×6 ×4 두 단</li>
-      <li>공: 탁구공 40mm(골프공은 무거움)</li>
-      <li>micro:bit: 심화_명령받기_P1.hex, 서보 P1, Ring:bit 건전지</li>
-      <li>https 주소, Chrome 또는 Edge</li>
-    </ul>
-    <p class="hint">이전 화면: <a href="../v3/">v3</a>, 분류 로봇: <a href="../v2/">v2</a></p>
-  </div>
-</dialog>
 
 
 <script>
@@ -1278,6 +1186,7 @@ function simDraw(o){ var p = prepCanvas(simCv); drawSide(p.g, p.w, p.h, o); }
 var POS = ['왼쪽 끝', '왼쪽', '왼쪽 가까이', '가운데', '오른쪽 가까이', '오른쪽', '오른쪽 끝'], MOV = ['← 빠르게', '← 천천히', '멈춤', '천천히 →', '빠르게 →'], POSS = ['왼끝', '', '', '가운데', '', '', '오른끝'], MOVS = ['←←', '←', '멈춤', '→', '→→'], SYM = ['◀◀', '◀', '—', '▶', '▶▶'], ACTN = ['왼쪽으로 크게', '왼쪽으로 조금', '수평', '오른쪽으로 조금', '오른쪽으로 크게'];
 var ICON = ["<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M8.5 2 4.5 6l4 4M13.5 2l-4 4 4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M11 2 7 6l4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M5 6h8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M7 2l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M4.5 2l4 4-4 4M9.5 2l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], ACLS = ['big', 'small', 'lvl', 'small', 'big'];
 function renderQ(el, q, cur, upd){
+  el._q = q;
   var h = '<div></div>';
   for(var p = 0; p < NP; p++) h += '<div class="h' + (p === 3 ? ' mid' : '') + '" title="' + POS[p] + '">' + POSS[p] + '</div>';
   for(var v = 0; v < NV; v++){
@@ -1292,14 +1201,18 @@ function renderQ(el, q, cur, upd){
       } else cls += ' none';
       if(s === cur) cls += ' cur';
       if(s === upd) cls += ' upd';
-      h += '<div class="' + cls + '" title="' + tip + '" aria-label="' + tip + '">' + sym + '</div>';
+      h += '<div class="' + cls + '" data-s="' + s + '" title="' + tip + '" aria-label="' + tip + '">' + sym + '</div>';
     }
   }
   el.innerHTML = h;
 }
 
 /* ---------- 칩, 메시지 ---------- */
-function setMsg(sel, t, cls){ var e = $(sel); e.textContent = t; e.className = 'msg' + (cls ? ' ' + cls : ''); }
+var ONE = ['#autoText', '#runMsg', '#fitText'];
+function setMsg(sel, t, cls){
+  var e = $(sel); e.textContent = t; e.className = 'msg' + (cls ? ' ' + cls : '');
+  if(t && ONE.indexOf(sel) >= 0) ONE.forEach(function(o){ if(o !== sel){ var x = $(o); x.textContent = ''; x.className = 'msg'; } });
+}
 function sameParams(a, b){ if(!a || !b) return false; return ['aL','aR','aC','mid','start','lat','ball','sticky','endStick'].every(function(k){ return Math.abs((a[k] == null ? 1.2 : a[k]) - (b[k] == null ? 1.2 : b[k])) < 1e-9; }) && !!a.dr === !!b.dr && (a.quant !== false) === (b.quant !== false); }
 function updateChips(){
   var cd = $('#chipDev'), cm = $('#chipMb');
@@ -1315,7 +1228,7 @@ function updateChips(){
 /* ---------- 흐름: 지금 할 일 하나만 강조, 화살표 불 켜기 ---------- */
 function isReady(){ return !!(cam.stream && detectorReady() && cam.PL && cam.PR && port); }
 function qFresh(){ return !!Qs && sameParams(Qs.params, SP); }
-function flash(id){ var e = $(id); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); clearTimeout(e._ft); e._ft = setTimeout(function(){ e.classList.remove('flash'); }, 2600); }
+function flash(id){ var e = $(id); e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); clearTimeout(e._ft); syncRibbons(); e._ft = setTimeout(function(){ e.classList.remove('flash'); syncRibbons(); }, 2600); }
 /* v4에서 실행한 회차만 (v3와 저장소를 같이 쓰므로 가상 점수가 함께 적힌 것만) */
 function realLoops(){ return store.get('loops', []).filter(function(x){ return x.mode !== 'practice' && 'qAt' in x; }); }
 function updateFlow(){
@@ -1350,9 +1263,12 @@ function updateFlow(){
     else if(bt && bt.n !== Qs.n && bt.m > rm + 0.1){ next = '#pickBest'; hint = bt.n + '번 점수표'; }
     else { hint = '완료'; }
   }
-  document.querySelectorAll('.btn.next').forEach(function(b){ if('#' + b.id !== next) b.classList.remove('next'); });
+  document.querySelectorAll('.btn.next, .sbtn.next').forEach(function(b){ if('#' + b.id !== next) b.classList.remove('next'); });
   if(next){ var nb = $(next); if(nb && !nb.disabled) nb.classList.add('next'); }
   $('#nextHint').textContent = hint ? '다음: ' + hint : '';
+  var busy = !!(autoM || training || runner || mover || evalSeq);
+  $('#stopAll').hidden = !busy;
+  syncRibbons();
   /* 현실 격차: 같은 점수표의 가상 점수와 마지막 실물 점수 */
   if(!runner){
     var tr2 = Qs ? tableRuns(Qs.n) : null;
@@ -1365,6 +1281,9 @@ function showGap(sv, rv, live, avg2){
   var pc = function(x){ return x == null ? '—' : Math.round(x * 100) + '%'; };
   $('#gSim').style.width = sv == null ? '0' : (sv * 100).toFixed(1) + '%'; $('#gSimV').textContent = pc(sv);
   $('#gReal').style.width = rv == null ? '0' : (rv * 100).toFixed(1) + '%'; $('#gRealV').textContent = pc(rv);
+  var wasOff = $('#gapBox').classList.contains('off');
+  $('#gapBox').classList.toggle('off', sv == null || rv == null);
+  if(wasOff !== $('#gapBox').classList.contains('off')) setTimeout(drawRibbons, 0);
   if(sv == null || rv == null){
     $('#gapV').textContent = '—';
     $('#gNote').textContent = '';
@@ -1421,15 +1340,15 @@ async function train(){
   var sp = readSP(), err = validSP(sp);
   if(err){ setMsg('#spMsg', err, 'bad'); return; }
   stopPlay(); stopRun(); stepStop(); stepper = null;
-  training = true; $('#trainBtn').disabled = true; $('#simPlay').disabled = true;
+  training = true; trainAbort = false; $('#trainBtn').disabled = true; $('#simPlay').disabled = true;
   $('#qbox').classList.add('learning'); $('#qState').textContent = '학습 중'; updateFlow();
   var wp = simWorldParams(sp), acts = actsOf(sp);
   var RUNS = 5, N = 16000, PER = 200, scores = [], best = null, bestScore = -1, seed0 = (Date.now() % 1e6) + 1;
   var curves = [], bestRun = 0, t0 = performance.now();
-  for(var run = 0; run < RUNS; run++){
+  for(var run = 0; run < RUNS && !trainAbort; run++){
     var r = rng(seed0 + run * 7919), ag = new Agent(r), w = new World(wp, seed0 + run * 31 + 7);
     curves.push([]);
-    for(var i = 0; i < N; i += PER){
+    for(var i = 0; i < N && !trainAbort; i += PER){
       var sum = 0;
       for(var j = i; j < i + PER; j++){
         ag.eps = Math.max(0.05, 1 - j / (0.7 * N));
@@ -1440,15 +1359,20 @@ async function train(){
       }
       curves[run].push(sum / PER); drawCurve(curves, N, PER, -1);
       $('#trainBar').style.width = (((run * N + i + PER) / (RUNS * N)) * 100).toFixed(1) + '%';
-      $('#trainText').textContent = '학습 ' + (run + 1) + '/' + RUNS;
+      $('#trainText').textContent = (run + 1) + '/' + RUNS; showEp(run * N + i + PER);
       if((i / PER) % 4 === 0) renderQ($('#qtable'), ag.Q, -1);
       await nextFrame();
     }
+    if(trainAbort) break;
     ag.eps = 0;
     var er = rng(seed0 + 99 + run), sc = 0;
     for(var e = 0; e < 20; e++) sc += runEpisode(w, ag, acts, false, 200, e % 4 === 0 ? 0 : e % 4 === 1 ? wp.L : er() * wp.L);
     sc /= 20; scores.push(sc);
     if(sc > bestScore){ bestScore = sc; best = ag; bestRun = run; }
+  }
+  if(trainAbort || !best){
+    training = false; trainAbort = false; $('#trainBtn').disabled = false; $('#simPlay').disabled = !Qs; $('#qbox').classList.remove('learning');
+    renderQ($('#qtable'), Qs ? Qs.q : null, -1); $('#trainText').textContent = '멈춤'; $('#trainBar').style.width = '0'; showEp(Qs ? 80000 : 0); updateFlow(); return;
   }
   drawCurve(curves, N, PER, bestRun); store.set('curve', {c:curves, N:N, PER:PER, best:bestRun});
   var secs = (performance.now() - t0) / 1000;
@@ -1456,7 +1380,7 @@ async function train(){
   keepTable(Qs, curves[bestRun]);
   store.set('Q', Qs);
   renderQ($('#qtable'), Qs.q, -1); $('#qbox').classList.remove('learning');
-  $('#trainText').textContent = (RUNS * N).toLocaleString() + '판(가상 ' + Math.round(RUNS * N * 10 / 3600) + '시간) ' + secs.toFixed(0) + '초, 5번 중 가장 좋은 점수표';
+  $('#trainText').textContent = ''; showEp(RUNS * N);
   training = false; $('#trainBtn').disabled = false; $('#simPlay').disabled = false;
   setMsg('#spMsg', '', ''); updateChips(); updateRealInfo();
 }
@@ -2057,7 +1981,7 @@ $('#qClear').addEventListener('click', function(){
   if(training) return;
   stopPlay(); stopRun(true); Qs = null; store.set('Q', null);
   renderQ($('#qtable'), null, -1); updateRealInfo(); updateChips();
-  $('#trainText').textContent = ''; $('#trainBar').style.width = '0';
+  $('#trainText').textContent = ''; $('#trainBar').style.width = '0'; showEp(0);
 });
 var resetArm = 0;
 $('#resetAll').addEventListener('click', function(){
@@ -2129,15 +2053,106 @@ function showSetup(open){
   $('#setupFace').hidden = !open; $('#mainFace').hidden = open;
   $('#realCard').classList.toggle('setup', open);
   $('#setupBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
-  $('#setupBtn').textContent = open ? '준비 닫기' : '준비';
+  $('#setupBtn').querySelector('.lb').textContent = open ? '닫기' : '준비';
   $('#zoomCtl').hidden = !open || !cam.stream; showZoom();
   if(open){ stopRun(true); if(autoM) autoM.stop = true; }
   updateFlow();
 }
 $('#setupBtn').addEventListener('click', function(){ showSetup(!setupOpen); });
 $('#setupDone').addEventListener('click', function(){ showSetup(false); });
-$('#helpBtn').addEventListener('click', function(){ var d = $('#helpDlg'); if(d.showModal) d.showModal(); else d.setAttribute('open', ''); });
-$('#helpClose').addEventListener('click', function(){ var d = $('#helpDlg'); if(d.close) d.close(); else d.removeAttribute('open'); });
+/* ---------- 안내 창: 한 장씩 (트랜스포머 익스플레이너처럼) ---------- */
+var TOUR = [
+  {t:'가상에서 배우고 실물로', x:'피지컬 AI 강화학습: 가상 트랙에서 배운 점수표를 실물 로봇에 그대로 씀', el:null},
+  {t:'0 준비', x:'카메라(눈), micro:bit와 서보(손), 공 색, 트랙 양 끝', el:'#setupBtn'},
+  {t:'1 재기', x:'실물의 수평, 미끄러움, 지연을 재서 가상 트랙에 넣음', el:'#autoMeas'},
+  {t:'2 학습', x:'가상 트랙에서 8만 판 연습. 공이 가운데일수록 보상. 점수표가 채워짐', el:'#trainBtn'},
+  {t:'점수표', x:'가로: 공 위치, 세로: 공 움직임. 진한 칸 크게 기울이기, 옅은 칸 조금. 칸을 누르면 행동 5가지 점수', el:'#qbox'},
+  {t:'3 실행', x:'점수표를 그대로 실물에. 실물에서는 학습 없음. 양쪽 끝에서 20초씩', el:'#runBtn'},
+  {t:'현실 격차', x:'가상 점수와 실물 점수의 차이. 가운데 칸 1점, 옆 칸 0.5점', el:'#gapBox'},
+  {t:'4 고치기', x:'실행 기록에 맞게 가상 트랙을 고치고 다시 2 학습', el:'#fitBtn'}
+];
+var tourI = 0;
+function showTour(i){
+  tourI = clamp(i, 0, TOUR.length - 1);
+  document.querySelectorAll('.tourOn').forEach(function(e){ e.classList.remove('tourOn'); });
+  var c = TOUR[tourI]; $('#tourT').textContent = c.t; $('#tourTx').textContent = c.x; $('#tourN').textContent = (tourI + 1) + ' / ' + TOUR.length;
+  $('#tourPrev').disabled = tourI === 0; $('#tourNext').disabled = tourI === TOUR.length - 1;
+  if(c.el) $(c.el).classList.add('tourOn');
+  $('#tour').hidden = false;
+}
+function hideTour(){ $('#tour').hidden = true; document.querySelectorAll('.tourOn').forEach(function(e){ e.classList.remove('tourOn'); }); store.set('tourSeen', 1); }
+$('#helpBtn').addEventListener('click', function(){ if($('#tour').hidden) showTour(tourI); else hideTour(); });
+$('#tourX').addEventListener('click', hideTour);
+$('#tourPrev').addEventListener('click', function(){ showTour(tourI - 1); });
+$('#tourNext').addEventListener('click', function(){ showTour(tourI + 1); });
+
+/* ---------- 고급 서랍 ---------- */
+$('#advBtn').addEventListener('click', function(){ $('#drawer').hidden = !$('#drawer').hidden; });
+$('#advClose').addEventListener('click', function(){ $('#drawer').hidden = true; });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ $('#drawer').hidden = true; $('#qpop').hidden = true; } });
+
+/* ---------- 멈춤 하나로: 재기, 학습, 실행 무엇이든 ---------- */
+var trainAbort = false;
+$('#stopAll').addEventListener('click', function(){
+  if(training) trainAbort = true;
+  if(autoM) autoM.stop = true;
+  if(evalSeq) evalSeq.stop = true;
+  if(mover){ mover.stop = true; } else if(runner) stopRun();
+});
+
+/* ---------- 판 숫자 (플레이그라운드의 Epoch처럼) ---------- */
+function showEp(n){ var t = String(Math.max(0, Math.round(n))).padStart(6, '0'); $('#epN').textContent = t.slice(0, 3) + ',' + t.slice(3); }
+
+/* ---------- 점수표 칸 누르기: 행동 5가지 점수 ---------- */
+$('#qtable').addEventListener('click', function(e){
+  var c = e.target.closest('.c'); var q = this._q, pop = $('#qpop');
+  document.querySelectorAll('#qtable .c.sel').forEach(function(x){ x.classList.remove('sel'); });
+  if(!c || !q){ pop.hidden = true; return; }
+  var s0 = +c.dataset.s, v = [], best = 0;
+  for(var a = 0; a < NA; a++){ v.push(q[s0 * NA + a]); if(v[a] > v[best]) best = a; }
+  var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v), span = Math.max(1e-6, mx - mn);
+  var h = '<div class="t">' + POS[Math.floor(s0 / NV)] + ', ' + MOV[s0 % NV] + '</div>';
+  for(var k = 0; k < NA; k++) h += '<div class="b' + (k === best && mx !== mn ? ' best' : '') + '"><span>' + ACTN[k] + '</span><i style="width:' + Math.round(8 + 92 * (v[k] - mn) / span) + '%"></i><span>' + v[k].toFixed(1) + '</span></div>';
+  pop.innerHTML = h; pop.hidden = false; c.classList.add('sel');
+  var r = c.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  pop.style.left = clamp(r.left + r.width / 2 - pw / 2, 8, innerWidth - pw - 8) + 'px';
+  pop.style.top = (r.bottom + 8 + ph > innerHeight ? r.top - ph - 8 : r.bottom + 8) + 'px';
+});
+document.addEventListener('click', function(e){ if(!e.target.closest('#qtable') && !e.target.closest('#qpop')){ $('#qpop').hidden = true; document.querySelectorAll('#qtable .c.sel').forEach(function(x){ x.classList.remove('sel'); }); } });
+
+/* ---------- 띠: 가상 → 점수표 → 실물, 실물 → 가상 ---------- */
+var NS_SVG = 'http://www.w3.org/2000/svg';
+function svgEl(t, a){ var e = document.createElementNS(NS_SVG, t); for(var k in a) e.setAttribute(k, a[k]); return e; }
+function drawRibbons(){
+  var sv = $('#ribbons'), m = document.querySelector('main.flow'); if(!sv || !m || getComputedStyle(sv).display === 'none') return;
+  var mr = m.getBoundingClientRect(), R = function(sel){ var r = $(sel).getBoundingClientRect(); return {l:r.left - mr.left, r:r.right - mr.left, t:r.top - mr.top, b:r.bottom - mr.top, cx:(r.left + r.right) / 2 - mr.left, cy:(r.top + r.bottom) / 2 - mr.top}; };
+  var a = R('#simCv'), q = R('#qbox'), c = R('#stage'), g = R('#gapBox');
+  sv.innerHTML = '';
+  var d1 = 'M' + a.r + ',' + a.cy + ' C' + (a.r + 40) + ',' + a.cy + ' ' + (q.l - 40) + ',' + q.cy + ' ' + q.l + ',' + q.cy;
+  var d2 = 'M' + q.r + ',' + q.cy + ' C' + (q.r + 40) + ',' + q.cy + ' ' + (c.l - 40) + ',' + c.cy + ' ' + c.l + ',' + c.cy;
+  var sc = R('section.col.sim'), lo = Math.max(q.b, $('#gapBox').classList.contains('off') ? q.b : g.b, sc.b) + 26;
+  var ys = Math.min(lo, c.b - 18), ye = Math.min(lo, sc.b - 12);
+  var d3 = 'M' + c.l + ',' + ys + ' C' + (c.l - 60) + ',' + lo + ' ' + (q.r + 20) + ',' + lo + ' ' + q.cx + ',' + lo + ' S' + (a.r + 60) + ',' + ye + ' ' + a.r + ',' + ye;
+  var x0 = a.r, x1 = c.l, yb = lo;
+  [['p1', d1, 's'], ['p2', d2, 's'], ['p3', d3, 'r']].forEach(function(p){
+    sv.appendChild(svgEl('path', {id:p[0], d:p[1], class:'rb ' + p[2]}));
+    sv.appendChild(svgEl('path', {id:p[0] + 'f', d:p[1], class:'fl ' + p[2]}));
+  });
+  var t1 = svgEl('text', {id:'t1', x:(a.r + q.l) / 2, y:(a.cy + q.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t1.textContent = '2 학습'; sv.appendChild(t1);
+  var t2 = svgEl('text', {id:'t2', x:(q.r + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '3 옮기기'; sv.appendChild(t2);
+  var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '1 잰 값, 4 실행 기록'; sv.appendChild(t3);
+  syncRibbons();
+}
+function syncRibbons(){
+  if(!$('#p1')) return;
+  var set = function(id, on, go){ $('#' + id).classList.toggle('on', on); $('#' + id + 'f').classList.toggle('go', go); var t = $('#t' + id.slice(1)); if(t) t.classList.toggle('on', on); };
+  set('p1', !!Qs || training, training);
+  set('p2', $('#arrMove').classList.contains('on'), !!runner || $('#arrMove').classList.contains('flash'));
+  set('p3', $('#arrMeas').classList.contains('on'), !!autoM || $('#arrMeas').classList.contains('flash') || $('#arrFit').classList.contains('flash'));
+}
+var rbT = null;
+window.addEventListener('resize', function(){ clearTimeout(rbT); rbT = setTimeout(drawRibbons, 120); });
+if(window.ResizeObserver){ var rbO = new ResizeObserver(function(){ clearTimeout(rbT); rbT = setTimeout(drawRibbons, 60); }); ['main.flow', '.col.sim', '.col.mid', '#realCard', '#stage', '#qbox'].forEach(function(q){ rbO.observe(document.querySelector(q)); }); }
 $('#camOn').addEventListener('click', function(){ if(cam.stream) camStop(); else camStart($('#camSel').value || store.get('camId', '') || undefined); });
 $('#camSel').addEventListener('change', function(){ store.set('camId', this.value); if(cam.stream) camStart(this.value); this.blur(); });
 $('#mbConn').addEventListener('click', mbConnect);
@@ -2162,6 +2177,9 @@ showSetup(!isReady());
 updateRealInfo(); drawSimIdle(); updateChips();
 setInterval(watchTick, 50);
 requestAnimationFrame(uiLoop);
+showEp(Qs ? 80000 : 0);
+setTimeout(drawRibbons, 200); if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawRibbons);
+if(!store.get('tourSeen', 0)) showTour(0);
 /* 창 크기가 바뀌면 그림을 다시 (선명하게) */
 var rzT = null;
 window.addEventListener('resize', function(){ clearTimeout(rzT); rzT = setTimeout(function(){ if(!playing && !(stepper && stepper.k)) drawSimIdle(); if(!training){ var cv0 = store.get('curve', null); if(cv0 && cv0.c) drawCurve(cv0.c, cv0.N, cv0.PER, cv0.best); else drawCurve([], 16000, 200, -1); } }, 150); });
