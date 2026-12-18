@@ -1307,9 +1307,10 @@ function updateFlow(){
   else {
     var tr = tableRuns(Qs.n), both = tr.left.length && tr.right.length, rm = both ? (mean(tr.left) + mean(tr.right)) / 2 : lastLoop.score, bt = bestTable();
     if(Qs.n && !both){ next = '#runBtn'; hint = '같은 점수표로 양쪽 끝에서 같은 시간씩 실행해 견줘요'; }
-    else if(rm < Qs.score - 0.15 && getRuns().length){ next = '#fitBtn'; hint = '실물 점수가 가상보다 낮아요. ④ 실행 기록으로 가상을 고치고 다시 배우세요'; }
+    else if(both && Math.min(mean(tr.left), mean(tr.right)) < 0.5 && getRuns().length){ next = '#fitBtn'; hint = (mean(tr.left) < mean(tr.right) ? '왼쪽' : '오른쪽') + ' 끝에서 출발하면 공을 못 세워요. ④ 실행 기록으로 가상을 고치고 다시 배우세요'; }
+    else if(Math.abs(rm - Qs.score) > 0.15 && getRuns().length){ next = '#fitBtn'; hint = (rm < Qs.score ? '실물 점수가 가상보다 낮아요' : '실물이 가상과 달라요') + '. ④ 실행 기록으로 가상을 고치고 다시 배우세요'; }
     else if(bt && bt.n !== Qs.n && bt.m > rm + 0.1){ next = '#pickBest'; hint = '실물에서 더 좋았던 ' + bt.n + '번 점수표가 있어요'; }
-    else { hint = '가상에서 배운 점수표가 실물에서도 잘 돼요'; }
+    else { hint = '가상에서 배운 점수표가 실물 양쪽 끝에서 모두 잘 돼요'; }
   }
   document.querySelectorAll('.btn.next').forEach(function(b){ if('#' + b.id !== next) b.classList.remove('next'); });
   if(next){ var nb = $(next); if(nb && !nb.disabled) nb.classList.add('next'); }
@@ -1333,7 +1334,7 @@ function showGap(sv, rv, live, avg2){
   }
   var d = Math.round((sv - rv) * 100);
   $('#gapV').innerHTML = (d < 0 ? '−' + (-d) : d) + '<small>%p</small>';
-  $('#gNote').textContent = live ? '실행 중이에요. 실물 점수는 최근 10초 기준이에요' : (avg2 ? '실물은 양쪽 끝 출발 평균. ' : '') + (d > 10 ? '가상에서 배운 만큼 실물에서는 안 돼요. ④로 가상을 실물에 더 맞춰요' : '가상과 실물이 거의 같아요');
+  $('#gNote').textContent = live ? '실행 중이에요. 실물 점수는 최근 10초 기준이에요' : (avg2 ? '실물은 양쪽 끝 출발 평균. ' : '') + (d > 10 ? '가상에서 배운 만큼 실물에서는 안 돼요. ④로 가상을 실물에 더 맞춰요' : d < -10 ? '실물이 가상보다 높아요. 가상이 실물과 다르다는 뜻이라 이것도 현실 격차예요' : '가상과 실물이 거의 같아요');
 }
 
 /* ---------- 가상 트랙 값 칸 ---------- */
