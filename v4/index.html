@@ -261,7 +261,7 @@
       </div>
     </div>
     <div id="mainFace">
-      <div class="score"><span>실물 점수</span><b id="runScore" class="none">—</b><span class="hint" id="runText"></span></div>
+      <div class="score"><span>실물 점수</span><b id="runScore" class="none">—</b><span class="hint" id="runText" style="font-variant-numeric:tabular-nums;white-space:pre"></span></div>
       <div class="msg hint" id="autoText" aria-live="polite"></div>
       <div class="msg" id="runMsg"></div>
       <div class="msg" id="fitText"></div>
@@ -1247,7 +1247,7 @@ function updateFlow(){
   $('#simScore').classList.toggle('stale', !!Qs && !fresh); $('#simScore').classList.toggle('none', !Qs);
   $('#runScore').classList.toggle('none', $('#runScore').textContent === '—');
   $('#simScore').title = Qs && !fresh ? '바뀌기 전 가상 트랙의 점수' : '';
-  if(!training && !runner && !(stepper && stepper.k)) $('#qState').textContent = !Qs ? '비어 있음' : (Qs.n ? Qs.n + '번' : '') + (fresh ? '' : ' (옛 가상)');
+  if(!training && !runner && !(stepper && stepper.k)) $('#qState').textContent = !Qs ? '비어 있음' : (fresh ? '' : '옛 가상');
   /* 다음에 할 일 */
   var next = null, hint = '';
   var lastLoop = realLoops().slice(-1)[0], ranThis = !!(Qs && lastLoop && lastLoop.qAt === Qs.at);
@@ -1607,7 +1607,8 @@ function runOnce(from, dur, label){
       while(runner.hist.length && runner.hist[0][0] < now - (runner.dur ? runner.dur + 1 : 20)) runner.hist.shift();
       var inC = runner.hist.reduce(function(x, y){ return x + y[1]; }, 0) / runner.hist.length;
       $('#runScore').textContent = Math.round(inC * 100) + '%'; $('#runScore').classList.remove('none'); runner.score = inC; showGap(Qs.score, inC, true);
-      $('#runText').textContent = ((performance.now() - runner.t0) / 1000).toFixed(0) + (runner.dur ? '/' + runner.dur : '') + '초  ' + POS[Math.floor(s / NV)] + ', ' + MOV[s % NV] + ' → ' + ACTN[a];
+      var sec = String(Math.min(runner.dur || 999, Math.round((performance.now() - runner.t0) / 1000))); while(sec.length < 2) sec = '\u2007' + sec;
+      $('#runText').textContent = sec + (runner.dur ? ' / ' + runner.dur : '') + '초';
       renderQ($('#qtable'), Qs.q, s);
     }, 100);
     $('#runBtn').disabled = true; $('#stopBtn').disabled = false; updateFlow();
