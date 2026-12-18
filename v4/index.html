@@ -71,7 +71,7 @@
   header .push{flex:1}
 
   /* 흐름 그림: 가상 → 점수표 → 실물, 띠로 이음 (트랜스포머 익스플레이너처럼) */
-  main.flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16.5rem minmax(0,1fr);gap:3.5rem;padding:1rem 1.5rem 1rem;align-items:center}
+  main.flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16.5rem minmax(0,1fr);gap:5rem;padding:1rem 1.5rem 1rem;align-items:center}
   #ribbons{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
   #ribbons path{fill:none;stroke-linecap:round}
   #ribbons .rb{stroke:#E1E4EA;stroke-width:10;opacity:.9}
@@ -131,7 +131,11 @@
   .qfan .card.res{border-color:var(--ink)}
   .qfan .ct{display:flex;align-items:center;gap:0.25rem;font-size:0.6875rem;font-weight:600;color:var(--sub);margin-bottom:0.25rem;white-space:nowrap}
   .qfan .ct svg{width:0.875rem;height:0.625rem}
-  .qfan .op{align-self:center;color:var(--faint);font-size:1rem;padding:0 0.125rem}
+  .qfan .op{align-self:center;color:var(--sub);font-size:0.6875rem;line-height:1.3;text-align:center;padding:0 0.125rem}
+  .qfan .ax{display:flex;justify-content:space-between;font-size:0.5625rem;color:var(--faint);margin:0 0 2px;width:calc(7 * 0.875rem + 12px)}
+  .qfan .grid{display:grid;grid-template-columns:auto auto;grid-template-areas:'. ax' 'ay hm';column-gap:3px}
+  .qfan .grid .ax{grid-area:ax} .qfan .grid .hm{grid-area:hm}
+  .qfan .ay{grid-area:ay;display:grid;grid-template-rows:repeat(5,0.875rem);row-gap:2px;font-size:0.5rem;color:var(--faint);text-align:right;line-height:0.875rem}
   .qfan .hm{display:grid;grid-template-columns:repeat(7,0.875rem);gap:2px}
   .qfan .hm i{display:flex;align-items:center;justify-content:center;width:0.875rem;height:0.875rem;border-radius:3px;cursor:pointer;color:#fff}
   .qfan .hm i svg{width:0.625rem;height:0.5rem}
@@ -141,6 +145,8 @@
   .svals span{border:1px solid var(--line);border-radius:999px;padding:0.0625rem 0.5rem;background:var(--paper);transition:background .6s,border-color .6s}
   .svals b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
   .svals span.got{background:#DCF1E7;border-color:var(--real)}
+  #ribbons .ah{fill:#E1E4EA} #ribbons .ah.on.s{fill:#B9C1EE} #ribbons .ah.on.r{fill:#9FD2BB}
+  #ribbons .tok.s rect{fill:var(--sim)}
   #ribbons .tok rect{fill:var(--real)} #ribbons .tok text{fill:#fff;font:600 11px var(--font)}
   .qpop{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:0.625rem;box-shadow:0 8px 28px rgba(28,34,48,.16);padding:0.5rem 0.625rem;font-size:0.75rem;min-width:11rem}
   .qpop .t{font-weight:600;margin-bottom:0.25rem}
@@ -251,7 +257,7 @@
 
 <main class="flow">
   <svg id="ribbons" aria-hidden="true"></svg>
-  <div class="qfan" id="qfan" hidden><div class="fh"><b>행동마다 한 층</b><span class="hint">상황마다 가장 높은 점수 → 점수표</span><button class="x" id="qFanX" title="접기">×</button></div><div class="fr" id="qfanRow"></div></div>
+  <div class="qfan" id="qfan" hidden><div class="fh"><b>행동 5가지의 점수</b><span class="hint">칸 하나 = 상황 하나. 진할수록 그 행동 점수 높음. 화살표 = 그 상황에서 가장 높은 행동</span><button class="x" id="qFanX" title="접기">×</button></div><div class="fr" id="qfanRow"></div></div>
   <!-- 가상 -->
   <section class="col sim" aria-label="가상">
     <div class="lab"><span class="wdot"></span>가상</div>
@@ -1273,8 +1279,10 @@ function fillFan(q, cur){
   var row = $('#qfanRow'), cards = row.querySelectorAll('.card');
   if(cards.length !== 6){
     var h = '';
-    for(var a = 0; a < NA; a++) h += '<div class="card" data-a="' + a + '"><div class="ct">' + ICON[a] + ACTN[a] + '</div><div class="hm"></div></div>';
-    h += '<span class="op">→</span><div class="card res"><div class="ct">점수표 (가장 높은 것)</div><div class="hm"></div></div>';
+    var ax = '<div class="ax"><span>왼끝</span><span>가운데</span><span>오른끝</span></div>';
+    var ay = '<div class="ay">' + MOVS.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div>';
+    for(var a = 0; a < NA; a++) h += '<div class="card" data-a="' + a + '"><div class="ct">' + ICON[a] + ACTN[a] + '</div>' + (a === 0 ? '<div class="grid">' + ax + ay + '<div class="hm"></div></div>' : ax + '<div class="hm"></div>') + '</div>';
+    h += '<span class="op">가장 높은<br>것만<br>→</span><div class="card res"><div class="ct">점수표</div>' + ax + '<div class="hm"></div></div>';
     row.innerHTML = h; cards = row.querySelectorAll('.card');
   }
   for(var k = 0; k < NA; k++) cards[k].querySelector('.hm').innerHTML = heatCells(q, k, cur, true);
@@ -1704,7 +1712,7 @@ function runOnce(from, dur, label){
     if(evalSeq && evalSeq.stop){ done(null); return; }
   var p = Qs.params, acts = actsOf(p), Lm = trackMM() / 1000, r = rng(12345);
     runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null, from:from, dur:dur, done:done, ac:newAct(lastServoA > 0 ? lastServoA : p.aC)};
-    $('#qbox').classList.add('live'); $('#qState').textContent = '실물에서 쓰는 중'; flash('#arrMove');
+    $('#qbox').classList.add('live'); $('#qState').textContent = '실물에서 쓰는 중'; flash('#arrMove'); flyToken('점수표', 0, function(){}, 'p2', 's');
     moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd, true);
     runner.timer = setInterval(function(){
       var el = (performance.now() - runner.t0) / 1000;
@@ -1895,19 +1903,21 @@ function showSimVals(){
   });
 }
 /* 실물에서 측정한 값이 아래 띠를 따라 가상으로 들어가는 모습 */
-function flyToken(text, delay, done){
-  var p = $('#p3'), sv = $('#ribbons');
+function flyToken(text, delay, done, pid, cls){
+  pid = pid || 'p3'; cls = cls || 'r';
+  var p = $('#' + pid), sv = $('#ribbons');
   if(!p || !sv || getComputedStyle(sv).display === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(done, delay); return; }
   setTimeout(function(){
-    var g = svgEl('g', {class:'tok'}), t = svgEl('text', {'text-anchor':'middle', y:4}), r = svgEl('rect', {rx:9, ry:9, height:18, y:-9});
+    var g = svgEl('g', {class:'tok ' + cls}), t = svgEl('text', {'text-anchor':'middle', y:4}), r = svgEl('rect', {rx:9, ry:9, height:18, y:-9});
     t.textContent = text; g.appendChild(r); g.appendChild(t); sv.appendChild(g);
     var w = Math.max(36, t.getComputedTextLength() + 16); r.setAttribute('width', w); r.setAttribute('x', -w / 2);
     var L = p.getTotalLength(), t0 = performance.now(), D = 1100;
-    $('#p3f').classList.add('go');
+    $('#' + pid + 'f').classList.add('go');
     (function step(now){
-      var k = Math.min(1, (now - t0) / D), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, pt = p.getPointAtLength(L * e);
+      var pp = $('#' + pid) || p; if(!g.parentNode) sv.appendChild(g);
+      var k = Math.min(1, (now - t0) / D), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, pt = pp.getPointAtLength(pp.getTotalLength() * e);
       g.setAttribute('transform', 'translate(' + pt.x + ',' + pt.y + ')');
-      if(k < 1) requestAnimationFrame(step); else { sv.removeChild(g); syncRibbons(); done(); }
+      if(k < 1) requestAnimationFrame(step); else { if(g.parentNode) g.parentNode.removeChild(g); syncRibbons(); done(); }
     })(t0);
   }, delay);
 }
@@ -2316,14 +2326,24 @@ function drawRibbons(){
     sv.appendChild(svgEl('path', {id:p[0], d:p[1], class:'rb ' + p[2]}));
     sv.appendChild(svgEl('path', {id:p[0] + 'f', d:p[1], class:'fl ' + p[2]}));
   });
-  var t1 = svgEl('text', {id:'t1', x:(a.r + q.l) / 2, y:(a.cy + q.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t1.textContent = '학습'; sv.appendChild(t1);
-  var t2 = svgEl('text', {id:'t2', x:(qr + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '옮기기'; sv.appendChild(t2);
-  var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '측정값, 실행 기록'; sv.appendChild(t3);
+  var lab = function(id, x, y, lines, cls){
+    var t = svgEl('text', {id:id, x:x, y:y - (lines.length - 1) * 15, 'text-anchor':'middle', class:cls});
+    lines.forEach(function(l, i){ var ts = svgEl('tspan', {x:x, dy:i ? 15 : 0}); ts.textContent = l; t.appendChild(ts); });
+    sv.appendChild(t);
+  };
+  lab('t1', (a.r + q.l) / 2, (a.cy + q.cy) / 2 - 16, ['연습해서', '점수표 채움'], 's');
+  lab('t2', (qr + c.l) / 2, (q.cy + c.cy) / 2 - 16, ['점수표를', '실물에 그대로'], 's');
+  lab('t3', q.cx, yb + 24, ['실물에서 잰 값으로 가상을 맞춤'], 'r');
+  [['a1', 'p1', 's'], ['a2', 'p2', 's'], ['a3', 'p3', 'r']].forEach(function(x){
+    var p = $('#' + x[1]), L = p.getTotalLength(), e = p.getPointAtLength(L), b = p.getPointAtLength(Math.max(0, L - 8));
+    var ang = Math.atan2(e.y - b.y, e.x - b.x), ux = Math.cos(ang), uy = Math.sin(ang), bx = e.x - ux * 14, by = e.y - uy * 14;
+    sv.appendChild(svgEl('polygon', {id:x[0], class:'ah ' + x[2], points:[e.x + ',' + e.y, (bx - uy * 10) + ',' + (by + ux * 10), (bx + uy * 10) + ',' + (by - ux * 10)].join(' ')}));
+  });
   syncRibbons();
 }
 function syncRibbons(){
   if(!$('#p1')) return;
-  var set = function(id, on, go){ $('#' + id).classList.toggle('on', on); $('#' + id + 'f').classList.toggle('go', go); var t = $('#t' + id.slice(1)); if(t) t.classList.toggle('on', on); };
+  var set = function(id, on, go){ $('#' + id).classList.toggle('on', on); $('#' + id + 'f').classList.toggle('go', go); var t = $('#t' + id.slice(1)); if(t) t.classList.toggle('on', on); var ah = $('#a' + id.slice(1)); if(ah) ah.classList.toggle('on', on); };
   set('p1', !!Qs || training, training);
   set('p2', $('#arrMove').classList.contains('on'), !!runner || $('#arrMove').classList.contains('flash'));
   set('p3', $('#arrMeas').classList.contains('on'), !!autoM || $('#arrMeas').classList.contains('flash') || $('#arrFit').classList.contains('flash'));
