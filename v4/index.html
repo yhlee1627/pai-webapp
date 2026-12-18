@@ -648,7 +648,7 @@ async function probe(){
   await sleep(300);
   var A0 = idleA(), wl = waitLine('OK A' + A0, 2000);
   if(!(await serialSend('A' + A0))) return;
-  lastServoA = A0; $('#angText').textContent = '서보: A' + A0;
+  lastServoA = A0; $('#angText').textContent = '서보: A' + A0; $('#tAng').textContent = 'A' + A0;
   var t = await wl;
   mbOk = !!t;
   if(mbOk){ mbLog('micro:bit 대답 확인'); setMsg('#connText', 'micro:bit 연결됨, A' + A0, 'ok'); }
