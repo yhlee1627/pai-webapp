@@ -533,7 +533,8 @@ function runEpisode(w, ag, acts, learn, steps, x0){
     if(learn && s !== null) ag.learn(s, a, rw, s2, a2);
     moved = moveCmd(ac, acts[a2]); w.command(ac.cmd); w.step(DT);
     s = s2; a = a2;
-    if(k >= steps / 2){ lateN++; late += zoneScore(w.x / L); }
+    /* 점수: 20초 전체(끝에서 출발해 가운데로 오는 시간도 포함) */
+    lateN++; late += zoneScore(w.x / L);
   }
   return late / lateN;
 }
@@ -1603,7 +1604,7 @@ function runOnce(from, dur, label){
       var s = stateOf(ob.u, v), a = greedyOf(Qs.q, s, r);
       moveCmd(runner.ac, acts[a]); sendA(runner.ac.cmd); runner.log.push({u:ob.u, a:runner.ac.cmd});
       runner.hist.push([now, zoneScore(ob.u)]);
-      while(runner.hist.length && runner.hist[0][0] < now - 10) runner.hist.shift();
+      while(runner.hist.length && runner.hist[0][0] < now - (runner.dur ? runner.dur + 1 : 20)) runner.hist.shift();
       var inC = runner.hist.reduce(function(x, y){ return x + y[1]; }, 0) / runner.hist.length;
       $('#runScore').textContent = Math.round(inC * 100) + '%'; $('#runScore').classList.remove('none'); runner.score = inC; showGap(Qs.score, inC, true);
       $('#runText').textContent = ((performance.now() - runner.t0) / 1000).toFixed(0) + (runner.dur ? '/' + runner.dur : '') + '초  ' + POS[Math.floor(s / NV)] + ', ' + MOV[s % NV] + ' → ' + ACTN[a];
