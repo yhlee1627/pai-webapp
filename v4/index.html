@@ -2139,9 +2139,9 @@ function drawRibbons(){
     sv.appendChild(svgEl('path', {id:p[0], d:p[1], class:'rb ' + p[2]}));
     sv.appendChild(svgEl('path', {id:p[0] + 'f', d:p[1], class:'fl ' + p[2]}));
   });
-  var t1 = svgEl('text', {id:'t1', x:(a.r + q.l) / 2, y:(a.cy + q.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t1.textContent = '2 학습'; sv.appendChild(t1);
-  var t2 = svgEl('text', {id:'t2', x:(q.r + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '3 옮기기'; sv.appendChild(t2);
-  var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '1 잰 값, 4 실행 기록'; sv.appendChild(t3);
+  var t1 = svgEl('text', {id:'t1', x:(a.r + q.l) / 2, y:(a.cy + q.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t1.textContent = '학습'; sv.appendChild(t1);
+  var t2 = svgEl('text', {id:'t2', x:(q.r + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '옮기기'; sv.appendChild(t2);
+  var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '잰 값, 실행 기록'; sv.appendChild(t3);
   syncRibbons();
 }
 function syncRibbons(){
