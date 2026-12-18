@@ -766,7 +766,7 @@ function sendA(A, force){
   A = clamp(Math.round(A), 0, 180);
   if(A === lastServoA && !force) return;
   lastServoA = A;
-  $('#angText').textContent = '서보: A' + A;
+  $('#angText').textContent = '서보: A' + A; $('#tAng').textContent = 'A' + A;
   if(writer){ serialSend('A' + A); mbLog('→ A' + A, 'out'); }
 }
 function readBall(){ return cam.last; }
