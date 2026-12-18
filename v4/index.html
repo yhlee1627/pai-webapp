@@ -167,6 +167,7 @@
   .loop i{font-style:normal;color:var(--faint)}
   .stepBox{margin-top:0.375rem;background:#FAFBFC;border:1px solid var(--line2);border-radius:0.5rem;padding:0.375rem 0.625rem;font-size:0.8125rem;line-height:1.65}
   .stepBox .ex{color:var(--warn);font-weight:600} .stepBox .math{color:var(--sub);font-family:ui-monospace,Consolas,monospace;font-size:0.78rem}
+  .tilt{display:inline-flex;align-items:center;gap:0.25rem;margin-right:0.5rem}
   .angBig{font-size:1rem;font-weight:700;min-width:4ch;text-align:center;font-variant-numeric:tabular-nums}
   .log{height:7rem;overflow:auto;background:#FAFBFC;border:1px solid var(--line2);border-radius:0.5rem;padding:0.5rem;font-family:ui-monospace,Consolas,monospace;font-size:0.75rem}
   .log .out{color:var(--sim)} .log .in{color:var(--real)} .log .sys{color:var(--sub)} .log .lost{color:var(--bad)}
@@ -209,7 +210,7 @@
   <div class="ttl">공 세우기 강화학습</div>
   <nav class="steps" aria-label="단계">
     <button class="sbtn r" id="setupBtn" aria-expanded="false"><span class="sn">0</span><span class="lb">준비</span><span class="dots"><span class="chip" id="chipDev"><span class="dot"></span><span class="t"></span></span><span class="chip" id="chipMb"><span class="dot"></span><span class="t"></span></span></span></button>
-    <button class="sbtn r" id="autoMeas"><span class="sn">1</span>재기</button>
+    <button class="sbtn r" id="autoMeas"><span class="sn">1</span>측정</button>
     <button class="sbtn s play" id="trainBtn"><span class="sn"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1l8 5-8 5z" fill="currentColor"/></svg></span>2 학습</button>
     <button class="sbtn s" id="runBtn"><span class="sn">3</span>실행</button>
     <button class="sbtn r" id="fitBtn" disabled><span class="sn">4</span>고치기</button>
@@ -280,7 +281,7 @@
           <span class="row" id="detDiff" hidden><button class="btn small" id="bgSnap">빈 트랙 찍기</button><span class="hint" id="bgText"></span></span>
         </div>
         <span class="k" id="k4">4</span>
-        <div class="row wrap"><button class="btn small" id="setL">왼쪽 끝</button><button class="btn small" id="setR">오른쪽 끝</button><span class="hint">공을 끝에 붙이고 클릭</span></div>
+        <div class="row wrap"><span class="tilt"><button class="btn small" id="tiltL" title="공을 왼쪽으로 (← 키)">◀</button><span class="angBig" id="tAng">A90</span><button class="btn small" id="tiltR" title="공을 오른쪽으로 (→ 키)">▶</button><button class="btn small" id="tiltC" title="수평 (↓ 키)">수평</button></span><button class="btn small" id="setL">왼쪽 끝</button><button class="btn small" id="setR">오른쪽 끝</button><span class="hint">◀ ▶ 또는 ← → 키로 공을 끝까지</span></div>
       </div>
       <div class="msg" id="connText"></div>
       <div class="msg" id="endText"></div>
@@ -328,7 +329,7 @@
     <button class="btn small" id="qClear">점수표 지우기</button>
   </div>
   <div class="hint" id="actInfo" style="margin-top:0.375rem"></div>
-  <h4>손으로 재기</h4>
+  <h4>손으로 측정</h4>
   <div class="row wrap">
     <button class="btn small" id="mMinus" aria-label="서보 1도 내리기">−1°</button>
     <span class="angBig" id="mAng">A90</span>
@@ -344,7 +345,7 @@
     <label>끈적임<input type="number" id="m_sticky" step="0.1" min="1" max="10"></label>
     <label>지연(초)<input type="number" id="m_lat" step="0.01" min="0" max="0.6"></label>
   </div>
-  <div class="row wrap" style="margin-top:0.375rem"><button class="btn small" id="applyBtn">가상에 넣기</button><button class="btn small" id="latBtn">지연 재기</button><button class="btn small" id="measClear">잰 값 지우기</button></div>
+  <div class="row wrap" style="margin-top:0.375rem"><button class="btn small" id="applyBtn">가상에 넣기</button><button class="btn small" id="latBtn">지연 측정</button><button class="btn small" id="measClear">측정값 지우기</button></div>
   <div class="hint" id="mSummary"></div>
   <div class="msg" id="applyMsg"></div>
   <div class="msg" id="latText"></div>
@@ -1253,7 +1254,7 @@ function updateFlow(){
   var lastLoop = realLoops().slice(-1)[0], ranThis = !!(Qs && lastLoop && lastLoop.qAt === Qs.at);
   if(autoM || training || runner || mover){ hint = ''; }
   else if(!isReady()){ next = setupOpen ? null : '#setupBtn'; hint = '준비'; }
-  else if(spSource !== 'measured' && spSource !== 'fitted'){ next = '#autoMeas'; hint = '① 재기'; }
+  else if(spSource !== 'measured' && spSource !== 'fitted'){ next = '#autoMeas'; hint = '① 측정'; }
   else if(!fresh){ next = '#trainBtn'; hint = '② 학습'; }
   else if(!ranThis){ next = '#runBtn'; hint = '③ 실행'; }
   else {
@@ -1305,8 +1306,8 @@ function spSum(){
 }
 function fillSP(){ for(var k in spIds) $(spIds[k]).value = SP[k]; $('#spDR').checked = !!SP.dr; $('#spQuant').checked = SP.quant !== false; showBadge(); spSum(); }
 function readSP(){ var o = {}; for(var k in spIds) o[k] = parseFloat($(spIds[k]).value); o.dr = $('#spDR').checked; o.quant = $('#spQuant').checked; return o; }
-function srcName(x){ return x === 'measured' ? '실물에서 잰 값' : x === 'fitted' ? '실행 기록으로 고친 값' : x === 'edited' ? '직접 고친 값' : '기본값'; }
-function srcBadge(x){ return x === 'measured' ? '잰 값' : x === 'fitted' ? '고친 값' : x === 'edited' ? '직접 고침' : '기본값'; }
+function srcName(x){ return x === 'measured' ? '실물 측정값' : x === 'fitted' ? '실행 기록으로 고친 값' : x === 'edited' ? '직접 고친 값' : '기본값'; }
+function srcBadge(x){ return x === 'measured' ? '측정값' : x === 'fitted' ? '고친 값' : x === 'edited' ? '직접 고침' : '기본값'; }
 function showBadge(){
   var b = $('#paramBadge');
   b.className = 'badge push' + (spSource === 'measured' || spSource === 'fitted' ? ' measured' : spSource === 'edited' ? ' edited' : '');
@@ -1651,7 +1652,7 @@ function showRuns(){
 function loopTag(x){
   var t = [];
   if(x.from && FROMN[x.from]) t.push(FROMN[x.from]);
-  if(x.src === 'fitted') t.push('기록으로 고침'); else if(x.src === 'measured') t.push('잰 값');
+  if(x.src === 'fitted') t.push('기록으로 고침'); else if(x.src === 'measured') t.push('측정값');
   if(x.dr) t.push('값 흔들기');
   return t.length ? '(' + t.join(', ') + ')' : '';
 }
@@ -1695,7 +1696,7 @@ function loadTable(n){
 }
 function showLoops(){
   var L = realLoops().slice(-6), n0 = realLoops().length - L.length;
-  var FR = {left:'왼끝', right:'오른끝', here:'그 자리'}, SRC = {measured:'잰 값', fitted:'기록으로 고침', edited:'직접 고침', 'default':'기본값'};
+  var FR = {left:'왼끝', right:'오른끝', here:'그 자리'}, SRC = {measured:'측정값', fitted:'기록으로 고침', edited:'직접 고침', 'default':'기본값'};
   if(!L.length){ $('#hist').innerHTML = ''; return; }
   var h = '<table><tr><th>회</th><th>점수표</th><th>출발</th><th>가상</th><th>실물</th></tr>';
   L.forEach(function(x, i){
@@ -1818,6 +1819,26 @@ function nudge(d){
   if(meas.back){ clearTimeout(meas.back); meas.back = null; }
   meas.A = clamp((lastServoA > 0 ? lastServoA : idleA()) + d, 60, 120); showMeasA(); sendA(meas.A, true); armWatch();
 }
+/* 준비: 공을 양 끝으로 보내려고 서보를 1°씩 (← → 키, ◀ ▶ 단추) */
+var tiltT = 0;
+function leftSign(){ var d = store.get('dirL', 0); return d === 1 || d === -1 ? d : (SP.aL > SP.mid ? 1 : -1); }
+function tilt(side){
+  if(!port){ setMsg('#connText', 'micro:bit 연결 먼저', 'bad'); return; }
+  var now = performance.now(); if(now - tiltT < 150) return; tiltT = now;
+  stopRun(true); if(meas.back){ clearTimeout(meas.back); meas.back = null; } meas.armed = false;
+  var c = lastServoA > 0 ? lastServoA : idleA(), base = idleA();
+  var A = side === 0 ? c + (base > c ? 1 : base < c ? -1 : 0) : clamp(c + side * leftSign(), base - 10, base + 10);
+  sendA(A, true); $('#tAng').textContent = 'A' + A;
+}
+$('#tiltL').addEventListener('click', function(){ tilt(1); });
+$('#tiltR').addEventListener('click', function(){ tilt(-1); });
+$('#tiltC').addEventListener('click', function(){ tilt(0); });
+document.addEventListener('keydown', function(e){
+  if(!setupOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+  var t = e.target && e.target.tagName; if(t === 'INPUT' || t === 'SELECT' || t === 'TEXTAREA') return;
+  var k = {ArrowLeft:1, ArrowRight:-1, ArrowDown:0}[e.key]; if(k === undefined) return;
+  e.preventDefault(); tilt(k);
+});
 function toLevel(){ if(meas.back){ clearTimeout(meas.back); meas.back = null; } meas.A = idleA(); showMeasA(); sendA(meas.A, true); meas.armed = false; }
 $('#mPlus').addEventListener('click', function(){ nudge(1); });
 $('#mMinus').addEventListener('click', function(){ nudge(-1); });
@@ -1847,7 +1868,7 @@ async function measureLatency(){
   try{
     if(!cam.stream){ setMsg('#latText', '카메라 먼저', 'bad'); return; }
     if(port){
-      setMsg('#latText', '지연 재는 중', '');
+      setMsg('#latText', '지연 측정 중', '');
       var pr = await probeLatency(null, SP.aL > SP.mid ? 1 : -1);
       if(pr){ showProbe(pr); return; }
     }
@@ -1959,13 +1980,13 @@ async function autoMeasure(){
     store.set('level', Math.round(mid)); store.set('dirL', sL);
     /* 지연도 이어서 잼: 공이 끝에 붙어 있을 때 판만 살짝 움직여 실제 반응 시간을 잼. 안 되면 계산으로 */
     var pr = null;
-    autoSay('지연 재는 중'); pr = await probeLatency(A, sL);
+    autoSay('지연 측정 중'); pr = await probeLatency(A, sL);
     await ramp(idleA()); meas.A = idleA(); showMeasA();
-    if(pr) showProbe(pr); else { autoSay('지연 재는 중'); await measureLatency(); }
+    if(pr) showProbe(pr); else { autoSay('지연 측정 중'); await measureLatency(); }
     var ap = applyMeasured(), lf = measToSP(measVals()).latFloor;
     autoSay((ap ? '가상에 넣음: ' : '잼: ') + '수평 A' + mid + ', 지연 ' + ($('#m_lat').value || '?') + '초' + (ap ? '' : ' ' + $('#applyMsg').textContent), ap ? 'ok' : 'warn');
   }catch(e){
-    var msg = e && e.message === 'stop' ? '멈춤' : e && e.message === 'lost' ? '공 안 보임: 멈춤' : e && e.message ? e.message : '재기 실패';
+    var msg = e && e.message === 'stop' ? '멈춤' : e && e.message === 'lost' ? '공 안 보임: 멈춤' : e && e.message ? e.message : '측정 실패';
     autoSay(msg, e && e.message === 'stop' ? '' : 'bad');
     (async function(){ var c = lastServoA > 0 ? lastServoA : idleA(), t = idleA(); while(c !== t){ c += t > c ? 1 : -1; sendA(c, true); await sleep(150); } $('#mAng').textContent = 'A' + t; })();
   }finally{
@@ -2057,6 +2078,7 @@ function showSetup(open){
   $('#setupBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
   $('#setupBtn').querySelector('.lb').textContent = open ? '닫기' : '준비';
   $('#zoomCtl').hidden = !open || !cam.stream; showZoom();
+  $('#tAng').textContent = 'A' + (lastServoA > 0 ? lastServoA : idleA());
   if(open){ stopRun(true); if(autoM) autoM.stop = true; }
   updateFlow();
 }
@@ -2066,7 +2088,7 @@ $('#setupDone').addEventListener('click', function(){ showSetup(false); });
 var TOUR = [
   {t:'가상에서 배우고 실물로', x:'피지컬 AI 강화학습: 가상 트랙에서 배운 점수표를 실물 로봇에 그대로 씀', el:null},
   {t:'0 준비', x:'카메라(눈), micro:bit와 서보(손), 공 색, 트랙 양 끝', el:'#setupBtn'},
-  {t:'1 재기', x:'실물의 수평, 미끄러움, 지연을 재서 가상 트랙에 넣음', el:'#autoMeas'},
+  {t:'1 측정', x:'실물의 수평, 미끄러움, 지연을 측정해 가상 트랙에 넣음', el:'#autoMeas'},
   {t:'2 학습', x:'가상 트랙에서 8만 판 연습. 공이 가운데일수록 보상. 점수표가 채워짐', el:'#trainBtn'},
   {t:'점수표', x:'가로: 공 위치, 세로: 공 움직임. 진한 칸 크게 기울이기, 옅은 칸 조금. 칸을 누르면 행동 5가지 점수', el:'#qbox'},
   {t:'3 실행', x:'점수표를 그대로 실물에. 실물에서는 학습 없음. 양쪽 끝에서 20초씩', el:'#runBtn'},
@@ -2142,7 +2164,7 @@ function drawRibbons(){
   });
   var t1 = svgEl('text', {id:'t1', x:(a.r + q.l) / 2, y:(a.cy + q.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t1.textContent = '학습'; sv.appendChild(t1);
   var t2 = svgEl('text', {id:'t2', x:(q.r + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '옮기기'; sv.appendChild(t2);
-  var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '잰 값, 실행 기록'; sv.appendChild(t3);
+  var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '측정값, 실행 기록'; sv.appendChild(t3);
   syncRibbons();
 }
 function syncRibbons(){
