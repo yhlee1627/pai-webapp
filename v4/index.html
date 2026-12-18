@@ -71,7 +71,7 @@
   header .push{flex:1}
 
   /* 흐름 그림: 가상 → 점수표 → 실물, 띠로 이음 (트랜스포머 익스플레이너처럼) */
-  main.flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 15rem minmax(0,1fr);gap:3.5rem;padding:1rem 1.5rem 1rem;align-items:center}
+  main.flow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 16.5rem minmax(0,1fr);gap:3.5rem;padding:1rem 1.5rem 1rem;align-items:center}
   #ribbons{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
   #ribbons path{fill:none;stroke-linecap:round}
   #ribbons .rb{stroke:#E1E4EA;stroke-width:10;opacity:.9}
@@ -101,10 +101,17 @@
   #curveCv{margin-top:0.5rem;border-color:var(--line2)}
 
   /* 점수표 */
-  .qbox{background:var(--paper);border:1px solid var(--line);border-radius:0.75rem;padding:0.5rem 0.5625rem 0.5625rem;transition:border-color .2s,box-shadow .2s}
+  .qwrap{position:relative;isolation:isolate;margin-top:2.25rem;margin-right:2.25rem}
+  .ql{position:absolute;inset:0;border-radius:0.75rem;background:var(--paper);border:1px solid var(--line);overflow:hidden;cursor:pointer;transition:transform .25s}
+  .ql:nth-child(1){transform:translate(35px,-35px);z-index:-5} .ql:nth-child(2){transform:translate(28px,-28px);z-index:-4} .ql:nth-child(3){transform:translate(21px,-21px);z-index:-3} .ql:nth-child(4){transform:translate(14px,-14px);z-index:-2} .ql:nth-child(5){transform:translate(7px,-7px);z-index:-1}
+  .qwrap:hover .ql:nth-child(1){transform:translate(40px,-40px)} .qwrap:hover .ql:nth-child(2){transform:translate(32px,-32px)} .qwrap:hover .ql:nth-child(3){transform:translate(24px,-24px)} .qwrap:hover .ql:nth-child(4){transform:translate(16px,-16px)} .qwrap:hover .ql:nth-child(5){transform:translate(8px,-8px)}
+  .ql .hm{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(5,1fr);gap:2px}
+  .ql .hm i{display:block;border-radius:3px}
+  .lnk{border:none;background:none;color:var(--sim);font:inherit;font-size:0.75rem;font-weight:600;cursor:pointer;padding:0 0.25rem;margin-left:0.375rem}
+  .qbox{position:relative;z-index:1;background:var(--paper);border:1px solid var(--line);border-radius:0.75rem;padding:0.5rem 0.5625rem 0.5625rem;transition:border-color .2s,box-shadow .2s}
   .qbox.learning{border-color:var(--sim);box-shadow:0 0 0 3px var(--sim-soft)}
   .qbox.live{border-color:var(--real);box-shadow:0 0 0 3px var(--real-soft)}
-  .qtable{display:grid;grid-template-columns:1.75rem repeat(7,1fr);gap:2px;font-size:0.6875rem}
+  .qtable{display:grid;grid-template-columns:1.75rem repeat(7,minmax(0,1fr));gap:2px;font-size:0.6875rem}
   .qtable .h{color:var(--faint);text-align:center;align-self:end;line-height:1.15;padding-bottom:1px;white-space:nowrap}
   .qtable .h.mid{color:var(--ink);font-weight:600}
   .qtable .rh{color:var(--faint);display:flex;align-items:center;line-height:1.15}
@@ -116,6 +123,25 @@
   .qtable .c.cur{box-shadow:0 0 0 2px var(--ball)}
   .qtable .c.upd{box-shadow:inset 0 0 0 2px var(--sim)}
   .qtable .c.sel{outline:2px solid var(--ink);outline-offset:1px}
+  .qfan{position:absolute;z-index:25;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:0.875rem;box-shadow:0 14px 40px rgba(28,34,48,.18);padding:0.625rem 0.875rem 0.875rem}
+  .qfan .fh{display:flex;align-items:baseline;gap:0.75rem;margin-bottom:0.5rem;font-size:0.8125rem}
+  .qfan .x{margin-left:auto;border:none;background:none;color:var(--faint);font-size:1.1rem;cursor:pointer}
+  .qfan .fr{display:flex;gap:0.625rem;align-items:flex-end}
+  .qfan .card{background:var(--paper);border:1px solid var(--line);border-radius:0.625rem;padding:0.375rem 0.4375rem 0.4375rem;transform-origin:0 0;will-change:transform}
+  .qfan .card.res{border-color:var(--ink)}
+  .qfan .ct{display:flex;align-items:center;gap:0.25rem;font-size:0.6875rem;font-weight:600;color:var(--sub);margin-bottom:0.25rem;white-space:nowrap}
+  .qfan .ct svg{width:0.875rem;height:0.625rem}
+  .qfan .op{align-self:center;color:var(--faint);font-size:1rem;padding:0 0.125rem}
+  .qfan .hm{display:grid;grid-template-columns:repeat(7,0.875rem);gap:2px}
+  .qfan .hm i{display:flex;align-items:center;justify-content:center;width:0.875rem;height:0.875rem;border-radius:3px;cursor:pointer;color:#fff}
+  .qfan .hm i svg{width:0.625rem;height:0.5rem}
+  .qfan .hm i.cur{box-shadow:0 0 0 2px var(--ball)}
+  .qfan .hm i.hl{outline:2px solid var(--sim);outline-offset:1px}
+  .svals{display:flex;flex-wrap:wrap;gap:0.25rem 0.375rem;margin-top:0.5rem;font-size:0.75rem;color:var(--sub)}
+  .svals span{border:1px solid var(--line);border-radius:999px;padding:0.0625rem 0.5rem;background:var(--paper);transition:background .6s,border-color .6s}
+  .svals b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .svals span.got{background:#DCF1E7;border-color:var(--real)}
+  #ribbons .tok rect{fill:var(--real)} #ribbons .tok text{fill:#fff;font:600 11px var(--font)}
   .qpop{position:fixed;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:0.625rem;box-shadow:0 8px 28px rgba(28,34,48,.16);padding:0.5rem 0.625rem;font-size:0.75rem;min-width:11rem}
   .qpop .t{font-weight:600;margin-bottom:0.25rem}
   .qpop .b{display:grid;grid-template-columns:auto 5rem 2.25rem;white-space:nowrap;gap:0.375rem;align-items:center;margin-top:2px;color:var(--sub)}
@@ -190,7 +216,7 @@
   .lostNote ol{margin:0.25rem 0 0;padding-left:1.125rem}
   .lostNote .x{position:absolute;top:0.25rem;right:0.25rem;border:none;background:none;color:var(--sub);font-size:1rem;cursor:pointer}
 
-  @media (prefers-reduced-motion:reduce){.sbtn.next,#ribbons .fl.go{animation:none}}
+  @media (prefers-reduced-motion:reduce){.sbtn.next,#ribbons .fl.go{animation:none}.ql,.qfan .card{transition:none!important}}
   @media (min-width:961px){
     html,body{height:100%;overflow:hidden}
     body{display:flex;flex-direction:column}
@@ -225,6 +251,7 @@
 
 <main class="flow">
   <svg id="ribbons" aria-hidden="true"></svg>
+  <div class="qfan" id="qfan" hidden><div class="fh"><b>행동마다 한 층</b><span class="hint">상황마다 가장 높은 점수 → 점수표</span><button class="x" id="qFanX" title="접기">×</button></div><div class="fr" id="qfanRow"></div></div>
   <!-- 가상 -->
   <section class="col sim" aria-label="가상">
     <div class="lab"><span class="wdot"></span>가상</div>
@@ -233,14 +260,15 @@
       <button class="mini" id="simPlay" disabled>해 보기</button>
     </div>
     <div class="progress" aria-hidden="true"><div id="trainBar"></div></div>
+    <div class="svals" id="simVals"></div>
     <div class="score"><span>가상 점수</span><b id="simScore" class="none">—</b><span class="hint" id="trainText" aria-live="polite"></span></div>
     <div class="msg" id="spMsg"></div>
   </section>
 
   <!-- 점수표, 현실 격차 -->
   <section class="col mid" aria-label="점수표">
-    <div class="lab">점수표<span class="hint push" id="qState" style="font-weight:500;letter-spacing:0"></span></div>
-    <div class="qbox" id="qbox"><div class="qtable" id="qtable"></div></div>
+    <div class="lab">점수표<button class="lnk" id="qFan" aria-expanded="false">펼치기</button><span class="hint push" id="qState" style="font-weight:500;letter-spacing:0"></span></div>
+    <div class="qwrap" id="qwrap"><div class="ql" title="펼치기"></div><div class="ql" title="펼치기"></div><div class="ql" title="펼치기"></div><div class="ql" title="펼치기"></div><div class="ql" title="펼치기"></div><div class="qbox" id="qbox"><div class="qtable" id="qtable"></div></div></div>
     <div class="gap" id="gapBox">
       <div class="gtitle"><span>현실 격차</span><b id="gapV">—</b></div>
       <div class="grow s"><span>가상</span><span class="gt"><i id="gSim"></i></span><b id="gSimV">—</b></div>
@@ -1189,6 +1217,7 @@ var POS = ['왼쪽 끝', '왼쪽', '왼쪽 가까이', '가운데', '오른쪽 �
 var ICON = ["<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M8.5 2 4.5 6l4 4M13.5 2l-4 4 4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M11 2 7 6l4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M5 6h8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M7 2l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg viewBox=\"0 0 18 12\" aria-hidden=\"true\"><path d=\"M4.5 2l4 4-4 4M9.5 2l4 4-4 4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"], ACLS = ['big', 'small', 'lvl', 'small', 'big'];
 function renderQ(el, q, cur, upd){
   el._q = q;
+  if(el.id === 'qtable') renderLayers(q, cur);
   var h = '<div></div>';
   for(var p = 0; p < NP; p++) h += '<div class="h' + (p === 3 ? ' mid' : '') + '" title="' + POS[p] + '">' + POSS[p] + '</div>';
   for(var v = 0; v < NV; v++){
@@ -1208,6 +1237,88 @@ function renderQ(el, q, cur, upd){
   }
   el.innerHTML = h;
 }
+
+/* ---------- 점수표 층: 행동 5가지마다 한 층 (트랜스포머 익스플레이너처럼 겹쳐 두고 펼침) ---------- */
+var layT = 0, layQ = null;
+function normQ(q, s){ var mn = Infinity, mx = -Infinity; for(var a = 0; a < NA; a++){ var x = q[s * NA + a]; if(x < mn) mn = x; if(x > mx) mx = x; } return [mn, mx]; }
+function heatCells(q, a, cur, big){
+  var h = '';
+  for(var v = 0; v < NV; v++) for(var p = 0; p < NP; p++){
+    var s = p * NV + v, al = 0.06, best = false;
+    if(q){ var m = normQ(q, s); if(m[1] > m[0]){ al = 0.08 + 0.8 * (q[s * NA + a] - m[0]) / (m[1] - m[0]); best = q[s * NA + a] === m[1]; } }
+    var col = a === 2 ? '93,102,119' : a === 1 || a === 3 ? '65,80,196' : '28,34,48';
+    h += '<i data-s="' + s + '"' + (big && s === cur ? ' class="cur"' : '') + ' style="background:rgba(' + col + ',' + al.toFixed(2) + ')"' + (big ? ' title="' + POS[p] + ', ' + MOV[v] + (q ? ': ' + q[s * NA + a].toFixed(1) : '') + '"' : '') + '>' + (big && best && al > 0.5 ? ICON[a] : '') + '</i>';
+  }
+  return h;
+}
+function bestCells(q, cur){
+  var h = '';
+  for(var v = 0; v < NV; v++) for(var p = 0; p < NP; p++){
+    var s = p * NV + v, b = -1;
+    if(q){ var m = normQ(q, s); if(m[1] > m[0] || m[1] !== 0){ b = 0; for(var a = 1; a < NA; a++) if(q[s * NA + a] > q[s * NA + b]) b = a; } }
+    var bg = b < 0 ? '#F3F4F7' : ACLS[b] === 'big' ? '#1C2230' : ACLS[b] === 'small' ? '#DFE3EA' : '#fff', fg = b < 0 ? '' : ACLS[b] === 'big' ? '#fff' : '#1C2230';
+    h += '<i data-s="' + s + '"' + (s === cur ? ' class="cur"' : '') + ' style="background:' + bg + ';color:' + fg + (b === 2 ? ';box-shadow:inset 0 0 0 1px #DADDE3' : '') + '">' + (b >= 0 ? ICON[b] : '') + '</i>';
+  }
+  return h;
+}
+function renderLayers(q, cur){
+  var now = performance.now(), fanOpen = !$('#qfan').hidden;
+  if(q === layQ && !training && now - layT < 250 && !fanOpen) return;
+  layQ = q; layT = now;
+  var ls = document.querySelectorAll('#qwrap .ql');
+  for(var i = 0; i < ls.length; i++) ls[i].innerHTML = '<div class="hm">' + heatCells(q, 4 - i, -1, false) + '</div>';
+  if(fanOpen) fillFan(q, cur);
+}
+function fillFan(q, cur){
+  var row = $('#qfanRow'), cards = row.querySelectorAll('.card');
+  if(cards.length !== 6){
+    var h = '';
+    for(var a = 0; a < NA; a++) h += '<div class="card" data-a="' + a + '"><div class="ct">' + ICON[a] + ACTN[a] + '</div><div class="hm"></div></div>';
+    h += '<span class="op">→</span><div class="card res"><div class="ct">점수표 (가장 높은 것)</div><div class="hm"></div></div>';
+    row.innerHTML = h; cards = row.querySelectorAll('.card');
+  }
+  for(var k = 0; k < NA; k++) cards[k].querySelector('.hm').innerHTML = heatCells(q, k, cur, true);
+  cards[5].querySelector('.hm').innerHTML = bestCells(q, cur);
+  if(fanHL >= 0) row.querySelectorAll('i[data-s="' + fanHL + '"]').forEach(function(x){ x.classList.add('hl'); });
+}
+var fanHL = -1;
+function placeFan(){
+  var f = $('#qfan'), m = document.querySelector('main.flow').getBoundingClientRect(), w = $('#qwrap').getBoundingClientRect();
+  var fw = f.offsetWidth, fh = f.offsetHeight;
+  f.style.left = clamp(w.left + w.width / 2 - fw / 2 - m.left, 8, m.width - fw - 8) + 'px';
+  f.style.top = clamp(w.top + w.height / 2 - fh / 2 - m.top, 8, Math.max(8, m.height - fh - 8)) + 'px';
+}
+function fanFrom(){ var r = [].slice.call(document.querySelectorAll('#qwrap .ql')).reverse().map(function(e){ return e.getBoundingClientRect(); }); r.push($('#qbox').getBoundingClientRect()); return r; }
+function fanXform(cards, from, on){
+  cards.forEach(function(c, i){
+    var t = c.getBoundingClientRect(), fr = from[i];
+    c.style.transition = on ? 'none' : 'transform .38s cubic-bezier(.4,0,.2,1), opacity .38s';
+    c.style.transform = 'translate(' + (fr.left - t.left) + 'px,' + (fr.top - t.top) + 'px) scale(' + (fr.width / t.width) + ',' + (fr.height / t.height) + ')';
+    c.style.opacity = on ? '0.4' : '0';
+  });
+}
+function openFan(){
+  var f = $('#qfan'); $('#qpop').hidden = true;
+  f.hidden = false; f.style.background = 'transparent'; f.style.boxShadow = 'none'; f.style.borderColor = 'transparent';
+  fillFan($('#qtable')._q, -1); placeFan();
+  var cards = [].slice.call(f.querySelectorAll('.card')), from = fanFrom();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ f.style.cssText = f.style.cssText.replace(/background[^;]*;|box-shadow[^;]*;|border-color[^;]*;/g, ''); }
+  else {
+    fanXform(cards, from, true); void f.offsetWidth;
+    cards.forEach(function(c){ c.style.transition = 'transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s'; c.style.transform = 'none'; c.style.opacity = '1'; });
+    setTimeout(function(){ f.style.background = ''; f.style.boxShadow = ''; f.style.borderColor = ''; }, 260);
+  }
+  $('#qFan').textContent = '접기'; $('#qFan').setAttribute('aria-expanded', 'true');
+}
+function closeFan(){
+  var f = $('#qfan'); if(f.hidden) return;
+  $('#qFan').textContent = '펼치기'; $('#qFan').setAttribute('aria-expanded', 'false');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ f.hidden = true; return; }
+  f.style.background = 'transparent'; f.style.boxShadow = 'none'; f.style.borderColor = 'transparent';
+  fanXform([].slice.call(f.querySelectorAll('.card')), fanFrom(), false);
+  setTimeout(function(){ f.hidden = true; f.style.background = ''; f.style.boxShadow = ''; f.style.borderColor = ''; f.querySelectorAll('.card').forEach(function(c){ c.style.transform = ''; c.style.opacity = ''; c.style.transition = ''; }); }, 400);
+}
+function toggleFan(){ if($('#qfan').hidden) openFan(); else closeFan(); }
 
 /* ---------- 칩, 메시지 ---------- */
 var ONE = ['#autoText', '#runMsg', '#fitText'];
@@ -1248,7 +1359,7 @@ function updateFlow(){
   $('#simScore').classList.toggle('stale', !!Qs && !fresh); $('#simScore').classList.toggle('none', !Qs);
   $('#runScore').classList.toggle('none', $('#runScore').textContent === '—');
   $('#simScore').title = Qs && !fresh ? '바뀌기 전 가상 트랙의 점수' : '';
-  if(!training && !runner && !(stepper && stepper.k)) $('#qState').textContent = !Qs ? '비어 있음' : (fresh ? '' : '옛 가상');
+  if(!training && !runner && !(stepper && stepper.k)) $('#qState').textContent = !Qs ? '비어 있음' : (fresh ? '' : '다시 학습 필요');
   /* 다음에 할 일 */
   var next = null, hint = '';
   var lastLoop = realLoops().slice(-1)[0], ranThis = !!(Qs && lastLoop && lastLoop.qAt === Qs.at);
@@ -1303,6 +1414,7 @@ function spSum(){
   $('#spSum').innerHTML = '수평 <b>A' + SP.mid + '</b>, 구르기 시작 <b>' + SP.start + '°</b>, 끝 붙음 <b>' + SP.endStick + '°</b>, 지연 <b>' + (+SP.lat).toFixed(2) + '초</b>';
   $('#actInfo').textContent = '행동 각도: A' + a.join(', A');
   $('#arrMeasVal').textContent = '';
+  showSimVals();
 }
 function fillSP(){ for(var k in spIds) $(spIds[k]).value = SP[k]; $('#spDR').checked = !!SP.dr; $('#spQuant').checked = SP.quant !== false; showBadge(); spSum(); }
 function readSP(){ var o = {}; for(var k in spIds) o[k] = parseFloat($(spIds[k]).value); o.dr = $('#spDR').checked; o.quant = $('#spQuant').checked; return o; }
@@ -1769,6 +1881,36 @@ async function fitRun(){
   btn.disabled = false; flash('#arrFit'); flash('#arrMeas'); updateFlow();
 }
 /* 고친 값을 가상 트랙에 넣음. 고친 값으로 보면 공이 출발하지 못하는 행동은 바깥으로 넓힘 (출발 저항 + 1°) */
+var flyNext = false, simShown = null;
+function simValList(){ return [['mid', '수평', 'A' + SP.mid], ['start', '구르기 시작', SP.start + '°'], ['endStick', '끝 붙음', SP.endStick + '°'], ['lat', '지연', (+SP.lat).toFixed(2) + '초']]; }
+function showSimVals(){
+  var L = simValList(), box = $('#simVals');
+  if(!simShown || box.children.length !== L.length){ box.innerHTML = L.map(function(v){ return '<span data-k="' + v[0] + '">' + v[1] + ' <b>' + v[2] + '</b></span>'; }).join(''); simShown = {}; L.forEach(function(v){ simShown[v[0]] = v[2]; }); flyNext = false; return; }
+  var ch = L.filter(function(v){ return simShown[v[0]] !== v[2]; }), fly = flyNext; flyNext = false;
+  if(!fly) ch = L;
+  ch.forEach(function(v, i){
+    simShown[v[0]] = v[2];
+    var put = function(){ var sp = box.querySelector('[data-k="' + v[0] + '"]'); sp.querySelector('b').textContent = v[2]; if(fly){ sp.classList.add('got'); setTimeout(function(){ sp.classList.remove('got'); }, 1600); } };
+    if(fly) flyToken(v[2], i * 260, put); else put();
+  });
+}
+/* 실물에서 측정한 값이 아래 띠를 따라 가상으로 들어가는 모습 */
+function flyToken(text, delay, done){
+  var p = $('#p3'), sv = $('#ribbons');
+  if(!p || !sv || getComputedStyle(sv).display === 'none' || matchMedia('(prefers-reduced-motion: reduce)').matches){ setTimeout(done, delay); return; }
+  setTimeout(function(){
+    var g = svgEl('g', {class:'tok'}), t = svgEl('text', {'text-anchor':'middle', y:4}), r = svgEl('rect', {rx:9, ry:9, height:18, y:-9});
+    t.textContent = text; g.appendChild(r); g.appendChild(t); sv.appendChild(g);
+    var w = Math.max(36, t.getComputedTextLength() + 16); r.setAttribute('width', w); r.setAttribute('x', -w / 2);
+    var L = p.getTotalLength(), t0 = performance.now(), D = 1100;
+    $('#p3f').classList.add('go');
+    (function step(now){
+      var k = Math.min(1, (now - t0) / D), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, pt = p.getPointAtLength(L * e);
+      g.setAttribute('transform', 'translate(' + pt.x + ',' + pt.y + ')');
+      if(k < 1) requestAnimationFrame(step); else { sv.removeChild(g); syncRibbons(); done(); }
+    })(t0);
+  }, delay);
+}
 function applyFit(fr){
   var sp = Object.assign({}, SP, fr), old = [SP.aL, SP.aC, SP.aR];
   var widen = function(a, side){ var need = bigD(sp); return bigCmd(side * (a - sp.mid) > 0 ? a : sp.mid + side * need, sp.mid, need); };
@@ -1776,7 +1918,7 @@ function applyFit(fr){
   sp.aL = widen(sp.aL, sL); sp.aR = widen(sp.aR, -sL);
   if(Math.abs(effA(sp.aC) - sp.mid) > Math.max(0.5, sp.start * 0.6)) sp.aC = levelCmd(sp.mid);
   var err = validSP(sp); if(err){ setMsg('#fitText', err, 'bad'); return ''; }
-  SP = sp; spSource = 'fitted'; store.set('sim', SP); store.set('simSource', spSource);
+  SP = sp; spSource = 'fitted'; store.set('sim', SP); store.set('simSource', spSource); flyNext = true;
   store.set('level', sp.aC); showMeasA();
   fillSP(); drawSimIdle(); updateChips();
   return old[0] !== sp.aL || old[1] !== sp.aC || old[2] !== sp.aR ? ' 각도 A' + old.join('/') + ' → A' + [sp.aL, sp.aC, sp.aR].join('/') : '';
@@ -2055,7 +2197,7 @@ function applyMeasured(){
   if(!isFinite(m.aL) || !isFinite(m.aR)){ setMsg('#applyMsg', '출발 각도 먼저', 'bad'); return false; }
   var sp = measToSP(m).sp;
   var err = validSP(sp); if(err){ setMsg('#applyMsg', err, 'bad'); return false; }
-  SP = sp; spSource = 'measured'; store.set('sim', SP); store.set('simSource', spSource);
+  SP = sp; spSource = 'measured'; store.set('sim', SP); store.set('simSource', spSource); flyNext = true;
   store.set('level', sp.aC); showMeasA();
   fillSP(); drawSimIdle(); updateChips(); flash('#arrMeas');
   setMsg('#applyMsg', '넣음', 'ok');
@@ -2088,9 +2230,9 @@ $('#setupDone').addEventListener('click', function(){ showSetup(false); });
 var TOUR = [
   {t:'가상에서 배우고 실물로', x:'피지컬 AI 강화학습: 가상 트랙에서 배운 점수표를 실물 로봇에 그대로 씀', el:null},
   {t:'0 준비', x:'카메라(눈), micro:bit와 서보(손), 공 색, 트랙 양 끝', el:'#setupBtn'},
-  {t:'1 측정', x:'실물의 수평, 미끄러움, 지연을 측정해 가상 트랙에 넣음', el:'#autoMeas'},
+  {t:'1 측정', x:'실물의 수평, 미끄러움, 지연을 측정해 가상 트랙에 넣음. 측정값이 아래 띠를 따라 가상으로', el:'#autoMeas'},
   {t:'2 학습', x:'가상 트랙에서 8만 판 연습. 공이 가운데일수록 보상. 점수표가 채워짐', el:'#trainBtn'},
-  {t:'점수표', x:'가로: 공 위치, 세로: 공 움직임. 진한 칸 크게 기울이기, 옅은 칸 조금. 칸을 누르면 행동 5가지 점수', el:'#qbox'},
+  {t:'점수표', x:'가로: 공 위치, 세로: 공 움직임. 뒤에 행동 5가지마다 점수 층. 상황마다 가장 높은 행동이 앞의 점수표. 펼치기로 층을 펼쳐 봄', el:'#qwrap'},
   {t:'3 실행', x:'점수표를 그대로 실물에. 실물에서는 학습 없음. 양쪽 끝에서 20초씩', el:'#runBtn'},
   {t:'현실 격차', x:'가상 점수와 실물 점수의 차이. 가운데 칸 1점, 옆 칸 0.5점', el:'#gapBox'},
   {t:'4 고치기', x:'실행 기록에 맞게 가상 트랙을 고치고 다시 2 학습', el:'#fitBtn'}
@@ -2110,10 +2252,22 @@ $('#tourX').addEventListener('click', hideTour);
 $('#tourPrev').addEventListener('click', function(){ showTour(tourI - 1); });
 $('#tourNext').addEventListener('click', function(){ showTour(tourI + 1); });
 
+$('#qFan').addEventListener('click', function(e){ e.stopPropagation(); toggleFan(); });
+$('#qFanX').addEventListener('click', closeFan);
+document.querySelectorAll('#qwrap .ql').forEach(function(l){ l.addEventListener('click', function(e){ e.stopPropagation(); openFan(); }); });
+$('#qfanRow').addEventListener('click', function(e){
+  var c = e.target.closest('i[data-s]'); if(!c) return;
+  var s0 = +c.dataset.s; fanHL = fanHL === s0 ? -1 : s0;
+  this.querySelectorAll('i.hl').forEach(function(x){ x.classList.remove('hl'); });
+  if(fanHL >= 0) this.querySelectorAll('i[data-s="' + fanHL + '"]').forEach(function(x){ x.classList.add('hl'); });
+});
+document.addEventListener('click', function(e){ if(!$('#qfan').hidden && !e.target.closest('#qfan') && !e.target.closest('#qFan')) closeFan(); });
+window.addEventListener('resize', function(){ if(!$('#qfan').hidden) placeFan(); });
+
 /* ---------- 고급 서랍 ---------- */
 $('#advBtn').addEventListener('click', function(){ $('#drawer').hidden = !$('#drawer').hidden; });
 $('#advClose').addEventListener('click', function(){ $('#drawer').hidden = true; });
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ $('#drawer').hidden = true; $('#qpop').hidden = true; } });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ $('#drawer').hidden = true; $('#qpop').hidden = true; closeFan(); } });
 
 /* ---------- 멈춤 하나로: 재기, 학습, 실행 무엇이든 ---------- */
 var trainAbort = false;
@@ -2150,10 +2304,10 @@ function svgEl(t, a){ var e = document.createElementNS(NS_SVG, t); for(var k in 
 function drawRibbons(){
   var sv = $('#ribbons'), m = document.querySelector('main.flow'); if(!sv || !m || getComputedStyle(sv).display === 'none') return;
   var mr = m.getBoundingClientRect(), R = function(sel){ var r = $(sel).getBoundingClientRect(); return {l:r.left - mr.left, r:r.right - mr.left, t:r.top - mr.top, b:r.bottom - mr.top, cx:(r.left + r.right) / 2 - mr.left, cy:(r.top + r.bottom) / 2 - mr.top}; };
-  var a = R('#simCv'), q = R('#qbox'), c = R('#stage'), g = R('#gapBox');
+  var a = R('#simCv'), q = R('#qbox'), c = R('#stage'), g = R('#gapBox'), qr = q.r + 36;
   sv.innerHTML = '';
   var d1 = 'M' + a.r + ',' + a.cy + ' C' + (a.r + 40) + ',' + a.cy + ' ' + (q.l - 40) + ',' + q.cy + ' ' + q.l + ',' + q.cy;
-  var d2 = 'M' + q.r + ',' + q.cy + ' C' + (q.r + 40) + ',' + q.cy + ' ' + (c.l - 40) + ',' + c.cy + ' ' + c.l + ',' + c.cy;
+  var d2 = 'M' + qr + ',' + q.cy + ' C' + (qr + 30) + ',' + q.cy + ' ' + (c.l - 30) + ',' + c.cy + ' ' + c.l + ',' + c.cy;
   var sc = R('section.col.sim'), lo = Math.max(q.b, $('#gapBox').classList.contains('off') ? q.b : g.b, sc.b) + 26;
   var ys = Math.min(lo, c.b - 18), ye = Math.min(lo, sc.b - 12);
   var d3 = 'M' + c.l + ',' + ys + ' C' + (c.l - 60) + ',' + lo + ' ' + (q.r + 20) + ',' + lo + ' ' + q.cx + ',' + lo + ' S' + (a.r + 60) + ',' + ye + ' ' + a.r + ',' + ye;
@@ -2163,7 +2317,7 @@ function drawRibbons(){
     sv.appendChild(svgEl('path', {id:p[0] + 'f', d:p[1], class:'fl ' + p[2]}));
   });
   var t1 = svgEl('text', {id:'t1', x:(a.r + q.l) / 2, y:(a.cy + q.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t1.textContent = '학습'; sv.appendChild(t1);
-  var t2 = svgEl('text', {id:'t2', x:(q.r + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '옮기기'; sv.appendChild(t2);
+  var t2 = svgEl('text', {id:'t2', x:(qr + c.l) / 2, y:(q.cy + c.cy) / 2 - 16, 'text-anchor':'middle', class:'s'}); t2.textContent = '옮기기'; sv.appendChild(t2);
   var t3 = svgEl('text', {id:'t3', x:q.cx, y:yb + 22, 'text-anchor':'middle', class:'r'}); t3.textContent = '측정값, 실행 기록'; sv.appendChild(t3);
   syncRibbons();
 }
