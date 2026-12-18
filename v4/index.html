@@ -163,6 +163,8 @@
   .hist td.s{color:var(--sim);font-weight:600} .hist td.r{color:var(--real);font-weight:600}
   .hist td.g{color:var(--sub)}
   .hist .empty{display:none}
+  .pick{margin-top:0.375rem;font-size:0.75rem;color:var(--sub);display:flex;flex-direction:column;gap:0.25rem;align-items:flex-start;line-height:1.4}
+  .pick b{color:var(--ink)}
 
   /* 자세히 (평소엔 접어 둠) */
   details.more{margin-top:0.75rem;border-top:1px solid var(--line2);padding-top:0.4375rem}
@@ -243,8 +245,8 @@
       <div class="hint" id="trainText" aria-live="polite">가상 트랙에서 수천 번 연습해 점수표를 채워요. 공이 가운데에 가까울수록 보상이 커요.</div>
       <div class="msg" id="spMsg"></div>
     </div>
-    <canvas class="simcv" id="curveCv" width="640" height="165" style="margin-top:0.5rem" aria-label="학습 곡선. 연습 횟수에 따라 가운데 칸 비율이 오르는 선"></canvas>
-    <div class="kv"><span>가상 점수</span><b id="simScore" class="none">—</b><span>가상에서 공이 가운데 칸에 있던 비율</span></div>
+    <canvas class="simcv" id="curveCv" width="640" height="175" style="margin-top:0.5rem" aria-label="학습 곡선. 연습 횟수에 따라 가운데 칸 비율이 오르는 선"></canvas>
+    <div class="kv"><span>가상 점수</span><b id="simScore" class="none">—</b><span>가상에서 20초씩 해 보고, 마지막 10초 동안 가운데 칸에 있던 비율</span></div>
     <details class="more" id="simMore"><summary>자세히: 한 걸음씩 보기, 가상 트랙 값, 값 흔들기</summary>
       <h4>강화학습은 이렇게 배워요 (한 걸음씩 보기)</h4>
       <div class="loop"><span id="lpS">상황 보기</span><i>→</i><span id="lpA">행동 고르기</span><i>→</i><span id="lpR">보상 받기</span><i>→</i><span id="lpU">점수표 고치기</span><i>↺</i></div>
@@ -352,9 +354,10 @@
         <div class="row wrap">
           <button class="btn primary big" id="runBtn">실물에서 실행</button>
           <button class="btn big" id="stopBtn" disabled>멈춤</button>
-          <label class="hint">공 출발 <select id="runFrom" aria-label="공 출발 위치"><option value="alt">양쪽 끝 번갈아</option><option value="left">왼쪽 끝</option><option value="right">오른쪽 끝</option><option value="here">지금 자리</option></select></label>
+          <label class="hint">시간 <select id="runSecs" aria-label="실행 시간"><option value="20">20초</option><option value="30">30초</option><option value="0">멈출 때까지(한쪽만)</option></select></label>
+          <label class="hint">공 출발 <select id="runFrom" aria-label="공 출발 위치"><option value="both">양쪽 끝에서 한 번씩</option><option value="left">왼쪽 끝만</option><option value="right">오른쪽 끝만</option><option value="here">지금 자리</option></select></label>
         </div>
-        <div class="kv"><span>실물 점수</span><b id="runScore" class="none">—</b><span>최근 10초 동안 공이 가운데 칸에 있던 비율</span></div>
+        <div class="kv"><span>실물 점수</span><b id="runScore" class="none">—</b><span>마지막 10초 동안 공이 가운데 칸에 있던 비율</span></div>
         <div class="hint" id="runText"></div>
         <div class="msg" id="runMsg"></div>
       </div>
@@ -1301,18 +1304,25 @@ function updateFlow(){
   else if(spSource !== 'measured' && spSource !== 'fitted'){ next = '#autoMeas'; hint = '① 실물을 재서 가상 트랙을 실물에 맞추세요'; }
   else if(!fresh){ next = '#trainBtn'; hint = Qs ? '가상 트랙이 바뀌었어요. ② 가상에서 다시 배우세요' : '② 가상에서 배우세요'; }
   else if(!ranThis){ next = '#runBtn'; hint = '③ 배운 점수표를 실물로 옮겨 실행해 보세요'; }
-  else if(getRuns().length && lastLoop.score < Qs.score - 0.15){ next = '#fitBtn'; hint = '실물 점수가 가상보다 낮아요. ④ 실행 기록으로 가상을 고치고 다시 배우세요'; }
-  else { next = '#runBtn'; hint = '반대쪽 끝에서도 실행해 보세요. 점수가 떨어지면 ④로 가상을 고쳐요'; }
+  else {
+    var tr = tableRuns(Qs.n), both = tr.left.length && tr.right.length, rm = both ? (mean(tr.left) + mean(tr.right)) / 2 : lastLoop.score, bt = bestTable();
+    if(Qs.n && !both){ next = '#runBtn'; hint = '같은 점수표로 양쪽 끝에서 같은 시간씩 실행해 견줘요'; }
+    else if(rm < Qs.score - 0.15 && getRuns().length){ next = '#fitBtn'; hint = '실물 점수가 가상보다 낮아요. ④ 실행 기록으로 가상을 고치고 다시 배우세요'; }
+    else if(bt && bt.n !== Qs.n && bt.m > rm + 0.1){ next = '#pickBest'; hint = '실물에서 더 좋았던 ' + bt.n + '번 점수표가 있어요'; }
+    else { hint = '가상에서 배운 점수표가 실물에서도 잘 돼요'; }
+  }
   document.querySelectorAll('.btn.next').forEach(function(b){ if('#' + b.id !== next) b.classList.remove('next'); });
   if(next){ var nb = $(next); if(nb && !nb.disabled) nb.classList.add('next'); }
   $('#nextHint').innerHTML = hint ? '<b>다음</b>' + hint : '';
   /* 현실 격차: 같은 점수표의 가상 점수와 마지막 실물 점수 */
   if(!runner){
-    if(Qs && lastLoop && lastLoop.qAt === Qs.at) showGap(lastLoop.sim, lastLoop.score, false);
+    var tr2 = Qs ? tableRuns(Qs.n) : null;
+    if(Qs && tr2 && tr2.left.length && tr2.right.length) showGap(Qs.score, (mean(tr2.left) + mean(tr2.right)) / 2, false, true);
+    else if(Qs && lastLoop && lastLoop.qAt === Qs.at) showGap(lastLoop.sim, lastLoop.score, false);
     else showGap(Qs ? Qs.score : null, null, false);
   }
 }
-function showGap(sv, rv, live){
+function showGap(sv, rv, live, avg2){
   var pc = function(x){ return x == null ? '—' : Math.round(x * 100) + '%'; };
   $('#gSim').style.width = sv == null ? '0' : (sv * 100).toFixed(1) + '%'; $('#gSimV').textContent = pc(sv);
   $('#gReal').style.width = rv == null ? '0' : (rv * 100).toFixed(1) + '%'; $('#gRealV').textContent = pc(rv);
@@ -1323,7 +1333,7 @@ function showGap(sv, rv, live){
   }
   var d = Math.round((sv - rv) * 100);
   $('#gapV').innerHTML = (d < 0 ? '−' + (-d) : d) + '<small>%p</small>';
-  $('#gNote').textContent = live ? '실행 중이에요. 실물 점수는 최근 10초 기준이에요' : d > 10 ? '가상에서 배운 만큼 실물에서는 안 돼요. ④로 가상을 실물에 더 맞춰요' : '가상과 실물이 거의 같아요. 반대쪽 끝에서도 해 보세요';
+  $('#gNote').textContent = live ? '실행 중이에요. 실물 점수는 최근 10초 기준이에요' : (avg2 ? '실물은 양쪽 끝 출발 평균. ' : '') + (d > 10 ? '가상에서 배운 만큼 실물에서는 안 돼요. ④로 가상을 실물에 더 맞춰요' : '가상과 실물이 거의 같아요');
 }
 
 /* ---------- 가상 트랙 값 칸 ---------- */
@@ -1403,6 +1413,7 @@ async function train(){
   drawCurve(curves, N, PER, bestRun); store.set('curve', {c:curves, N:N, PER:PER, best:bestRun});
   var secs = (performance.now() - t0) / 1000;
   Qs = {q:Array.from(best.Q), params:sp, score:bestScore, source:spSource, at:Date.now()};
+  keepTable(Qs, curves[bestRun]);
   store.set('Q', Qs);
   renderQ($('#qtable'), Qs.q, -1); $('#qbox').classList.remove('learning');
   $('#trainText').textContent = '끝! 5번 학습(' + scores.map(function(x){ return Math.round(x * 100) + '%'; }).join(', ') + ') 중 가상 점수가 가장 높은 점수표 ' + Math.round(bestScore * 100) + '%를 골랐어요. 가상 연습 ' + (RUNS * N).toLocaleString() + '번(약 ' + Math.round(RUNS * N * 10 / 3600) + '시간 분량)을 ' + secs.toFixed(1) + '초에.';
@@ -1418,35 +1429,35 @@ function jitterWP(sp, r){
 $('#spDR').addEventListener('change', function(){ SP.dr = this.checked; store.set('sim', SP); spSum(); updateChips(); });
 
 /* 학습 곡선: 가로 = 연습 판 수, 세로 = 그 사이 판들에서 공이 가운데 칸에 있던 비율 */
+/* 학습 곡선: 고른 점수표의 학습 하나만 그림. 선에 이름과 값을 바로 붙임 */
 function drawCurve(curves, N, PER, best){
-  var p = prepCanvas($('#curveCv')), g = p.g, W = p.w, Hh = p.h, x0 = 36, y0 = 22, w = W - x0 - 14, hgt = Hh - y0 - 24;
+  var p = prepCanvas($('#curveCv')), g = p.g, W = p.w, Hh = p.h, x0 = 36, y0 = 30, w = W - x0 - 76, hgt = Hh - y0 - 26;
   g.clearRect(0, 0, W, Hh); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
   g.font = '400 11px ' + FONT; g.textAlign = 'right'; g.lineWidth = 1;
   [0, 0.5, 1].forEach(function(v){ var y = Math.round(y0 + hgt * (1 - v)) + 0.5; g.strokeStyle = v === 0 ? C.line : C.grid; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w, y); g.stroke(); g.fillStyle = C.faint; g.fillText(Math.round(v * 100) + '%', x0 - 6, y + 4); });
-  [0, 0.5, 1].forEach(function(v){ g.textAlign = v === 0 ? 'left' : v === 1 ? 'right' : 'center'; g.fillText(Math.round(N * v).toLocaleString() + '판', x0 + w * v, Hh - 6); });
-  /* 탐험 비율 (점선) */
+  g.textAlign = 'left'; g.fillText('0판', x0, Hh - 7);
+  g.textAlign = 'right'; g.fillText('연습한 판 수 ' + N.toLocaleString() + '판', x0 + w, Hh - 7);
+  /* 탐험 비율 (점선): 선 위에 바로 이름을 적음 */
+  var eAt = function(j){ return Math.max(0.05, 1 - j / (0.7 * N)); };
   g.setLineDash([3, 4]); g.strokeStyle = '#B8BECA'; g.lineWidth = 1.25; g.beginPath();
-  for(var k = 0; k <= 40; k++){ var j = N * k / 40, e = Math.max(0.05, 1 - j / (0.7 * N)); var X = x0 + w * k / 40, Y = y0 + hgt * (1 - e); if(k) g.lineTo(X, Y); else g.moveTo(X, Y); }
+  for(var k = 0; k <= 40; k++){ var j = N * k / 40, X = x0 + w * k / 40, Y = y0 + hgt * (1 - eAt(j)); if(k) g.lineTo(X, Y); else g.moveTo(X, Y); }
   g.stroke(); g.setLineDash([]);
-  var drawRun = function(cv, color, width){
-    if(!cv.length) return;
-    g.strokeStyle = color; g.lineWidth = width; g.lineJoin = 'round'; g.beginPath();
-    cv.forEach(function(v, k){ var X = x0 + w * ((k + 1) * PER) / N, Y = y0 + hgt * (1 - v); if(k) g.lineTo(X, Y); else g.moveTo(X, Y); });
-    g.stroke();
-  };
-  var hi = best >= 0 ? best : curves.length - 1;
-  curves.forEach(function(cv, i){ if(i !== hi) drawRun(cv, C.simTint, 1.25); });
-  if(curves[hi]) drawRun(curves[hi], C.sim, 2.25);
-  g.textAlign = 'left'; g.font = '600 12px ' + FONT; g.fillStyle = C.sub; g.fillText('학습 곡선', 12, 15);
-  g.font = '400 11px ' + FONT;
-  var lx = 12 + g.measureText('학습 곡선').width + 64;
-  if(curves.length){
-    g.fillStyle = C.sim; g.fillRect(lx - 52, 10, 14, 2.5); g.fillStyle = C.sub; g.fillText(best >= 0 ? '고른 점수표의 가운데 칸 비율' : '가운데 칸 비율', lx - 34, 15);
-    var lx2 = lx - 34 + g.measureText(best >= 0 ? '고른 점수표의 가운데 칸 비율' : '가운데 칸 비율').width + 16;
-    g.strokeStyle = '#B8BECA'; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(lx2, 11.5); g.lineTo(lx2 + 14, 11.5); g.stroke(); g.setLineDash([]); g.fillText('탐험 비율', lx2 + 18, 15);
-  } else {
-    g.fillStyle = C.faint; g.textAlign = 'right'; g.fillText('[학습하기]를 누르면 곡선이 그려져요. 점선은 탐험 비율', x0 + w, y0 + 14);
-  }
+  g.fillStyle = C.faint; g.textAlign = 'left'; g.font = '400 11px ' + FONT;
+  g.fillText('처음엔 마구 해 보기(탐험)', x0 + 6, y0 + 12);
+  g.textAlign = 'right'; g.fillText('점점 배운 대로', x0 + w - 2, y0 + hgt - 6);
+  /* 고른 점수표의 학습 (학습 중에는 지금 하는 학습) */
+  var hi = best >= 0 ? best : curves.length - 1, cv = curves[hi];
+  g.textAlign = 'left'; g.font = '600 12px ' + FONT; g.fillStyle = C.ink;
+  g.fillText(cv && cv.length ? (best >= 0 ? '연습할수록 공을 가운데에 더 오래 세워요' : '배우는 중…') : '학습 곡선: 연습할수록 공을 가운데에 더 오래 세우는지', 12, 18);
+  if(!cv || !cv.length){ g.fillStyle = C.faint; g.font = '400 11px ' + FONT; g.textAlign = 'center'; g.fillText('[학습하기]를 누르면 선이 그려져요', x0 + w / 2, y0 + hgt * 0.62); return; }
+  var pts = cv.map(function(v, k){ return [x0 + w * ((k + 1) * PER) / N, y0 + hgt * (1 - v)]; });
+  g.strokeStyle = C.sim; g.lineWidth = 2.25; g.lineJoin = 'round'; g.beginPath();
+  pts.forEach(function(q, k){ if(k) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke();
+  /* 끝 값: 마지막 400판 평균 */
+  var tail = cv.slice(-4), avg = tail.reduce(function(a, b){ return a + b; }, 0) / tail.length, last = pts[pts.length - 1];
+  g.fillStyle = C.sim; g.beginPath(); g.arc(last[0], last[1], 3.5, 0, 7); g.fill();
+  g.textAlign = 'left'; g.font = '700 14px ' + FONT; g.fillText(Math.round(avg * 100) + '%', last[0] + 8, last[1] + 1);
+  g.font = '400 11px ' + FONT; g.fillStyle = C.sub; g.fillText('가운데에', last[0] + 8, last[1] + 15); g.fillText('세운 비율', last[0] + 8, last[1] + 28);
 }
 
 /* ---------- 한 걸음씩 보기: 빈 점수표 학생이 0.1초씩 배우는 모습 ---------- */
@@ -1544,11 +1555,15 @@ async function rampTo(a){
   while(c !== a && tok === rampTok && !runner){ c += a > c ? 1 : -1; sendA(c, true); await sleep(120); }
   if(tok === rampTok && !runner) sendA(a, true);
 }
-function runFromVal(){ return $('#runFrom').value || 'alt'; }
+function runFromVal(){ return $('#runFrom').value || 'both'; }
+function runSecsVal(){ var v = parseInt($('#runSecs').value, 10); return isFinite(v) ? v : 20; }
+$('#runSecs').value = String(store.get('runSecs', 20));
+$('#runSecs').addEventListener('change', function(){ store.set('runSecs', runSecsVal()); });
 /* 실행 전에 공을 한쪽 끝으로 보냄: 각도는 1°씩 천천히 (한 번에 크게 바꾸면 공이 튀어 나감) */
 async function moveToEnd(side){
   var p = Qs.params, end = side === 'left' ? 0 : 1, name = side === 'left' ? '왼쪽' : '오른쪽';
   var sL = p.aL > p.mid ? 1 : -1, dir = side === 'left' ? sL : -sL, base = p.aC;
+  rampTok++;   /* 수평으로 돌아가던 것을 그만두고 이것만 */
   var M = mover = {stop:false, seen:performance.now()};
   $('#runBtn').disabled = true; $('#stopBtn').disabled = false;
   var U = function(){ var ob = readBall(); if(ob && ob.ok){ M.seen = performance.now(); return ob.u; } return null; };
@@ -1576,54 +1591,81 @@ async function moveToEnd(side){
     var cc = lastServoA > 0 ? lastServoA : base; while(cc !== base){ cc += base > cc ? 1 : -1; sendA(cc, true); await sleep(150); }
     return false;
   }finally{
-    mover = null; $('#runBtn').disabled = !Qs; $('#stopBtn').disabled = true;
+    mover = null; $('#runBtn').disabled = !Qs || !!evalSeq; $('#stopBtn').disabled = !evalSeq;
   }
 }
+/* 실물에서 실행: 기본은 양쪽 끝에서 같은 시간씩 한 번씩 (출발한 끝에 따라 점수가 크게 달라서, 둘의 평균으로 견줌) */
+var evalSeq = null;
 async function startRun(){
-  if(!Qs || mover) return;
+  if(!Qs || mover || runner || evalSeq) return;
   if(!cam.stream || !detectorReady() || !cam.PL || !cam.PR){ setMsg('#runMsg', '[준비]에서 카메라, 공 찾는 방법, 트랙 양 끝을 먼저 맞춰 주세요.', 'bad'); return; }
   if(!port){ setMsg('#runMsg', '[준비]에서 micro:bit를 먼저 연결하세요.', 'bad'); return; }
-  stopRun(true); stopPlay(); updateFlow();
-  var from = runFromVal();
-  if(from === 'alt'){ var prev = getRuns(); from = prev.length && prev[prev.length - 1].from === 'left' ? 'right' : 'left'; }
-  if(from !== 'here' && !(await moveToEnd(from))) return;
-  var p = Qs.params, acts = actsOf(p), Lm = trackMM() / 1000, r = rng(12345);
-  runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null, from:from, ac:newAct(lastServoA > 0 ? lastServoA : p.aC)};
-  $('#qbox').classList.add('live'); $('#qState').textContent = '실물에서 쓰는 중'; flash('#arrMove');
-  moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd, true);
-  runner.timer = setInterval(function(){
-    var ob = readBall(), now = performance.now() / 1000;
-    if(!ob || !ob.ok){ runner.lost++; $('#runText').textContent = '공을 못 찾았어요. 수평으로 기다려요.'; if(runner.lost >= 3){ moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd); } runner.log.push({u:null, a:runner.ac.cmd}); return; }
-    runner.lost = 0;
-    var v = runner.prevU == null ? 0 : (ob.u - runner.prevU) * Lm / Math.max(0.03, now - runner.prevT);
-    runner.prevU = ob.u; runner.prevT = now;
-    var s = stateOf(ob.u, v), a = greedyOf(Qs.q, s, r);
-    moveCmd(runner.ac, acts[a]); sendA(runner.ac.cmd); runner.log.push({u:ob.u, a:runner.ac.cmd});
-    runner.hist.push([now, clamp(Math.floor(ob.u * 5), 0, 4) === 2 ? 1 : 0]);
-    while(runner.hist.length && runner.hist[0][0] < now - 10) runner.hist.shift();
-    var inC = runner.hist.reduce(function(x, y){ return x + y[1]; }, 0) / runner.hist.length;
-    $('#runScore').textContent = Math.round(inC * 100) + '%'; $('#runScore').classList.remove('none'); runner.score = inC; showGap(Qs.score, inC, true);
-    $('#runText').textContent = '실행 ' + ((performance.now() - runner.t0) / 1000).toFixed(0) + '초, 공: ' + POS[clamp(Math.floor(ob.u * 5), 0, 4)] + ', ' + MOV[v < -V0 ? 0 : v > V0 ? 2 : 1] + ' → ' + ACTN[a] + ' (목표 A' + acts[a] + ', 지금 A' + runner.ac.cmd + ')';
-    renderQ($('#qtable'), Qs.q, s);
-  }, 100);
+  stopPlay();
+  var from = runFromVal(), dur = runSecsVal();
+  if(from !== 'both'){ await runOnce(from, dur, ''); return; }
+  if(!dur) dur = 20;
+  var ES = evalSeq = {stop:false}, res = {}, sides = ['left', 'right'];
   $('#runBtn').disabled = true; $('#stopBtn').disabled = false; updateFlow();
-  setMsg('#runMsg', '가상에서 배운 점수표로 실물을 움직이는 중이에요. 실물에서는 배우지 않아요.', 'ok');
+  try{
+    for(var k = 0; k < 2 && !ES.stop; k++){
+      var sc = await runOnce(sides[k], dur, (k + 1) + '/2 ' + (sides[k] === 'left' ? '왼쪽' : '오른쪽') + ' 끝 출발 ' + dur + '초');
+      if(sc == null || ES.stop) break;
+      res[sides[k]] = sc;
+    }
+  } finally { evalSeq = null; $('#runBtn').disabled = !Qs; $('#stopBtn').disabled = true; }
+  var pc = function(x){ return Math.round(x * 100) + '%'; };
+  if(res.left != null && res.right != null) setMsg('#runMsg', '양쪽 끝에서 ' + dur + '초씩 실행했어요: 왼쪽 끝 출발 ' + pc(res.left) + ', 오른쪽 끝 출발 ' + pc(res.right) + ', 평균 ' + pc((res.left + res.right) / 2) + '.', 'ok');
+  else if(ES.stop) setMsg('#runMsg', '멈췄어요. 수평 각도로 돌려 두었어요.', '');
+  updateFlow();
+}
+/* 한 번 실행: 끝으로 보낸 뒤 정한 시간 동안 점수표대로. 끝나면 점수(없으면 null) */
+function runOnce(from, dur, label){
+  return new Promise(async function(done){
+    if(from !== 'here' && !(await moveToEnd(from))){ done(null); return; }
+    if(evalSeq && evalSeq.stop){ done(null); return; }
+  var p = Qs.params, acts = actsOf(p), Lm = trackMM() / 1000, r = rng(12345);
+    runner = {hist:[], prevU:null, prevT:0, t0:performance.now(), timer:null, lost:0, log:[], score:null, from:from, dur:dur, done:done, ac:newAct(lastServoA > 0 ? lastServoA : p.aC)};
+    $('#qbox').classList.add('live'); $('#qState').textContent = '실물에서 쓰는 중'; flash('#arrMove');
+    moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd, true);
+    runner.timer = setInterval(function(){
+      var el = (performance.now() - runner.t0) / 1000;
+      if(runner.dur && el >= runner.dur){ var sc = runner.score; stopRun(true); if(!evalSeq) setMsg('#runMsg', runner_doneMsg(sc), 'ok'); return; }
+      var ob = readBall(), now = performance.now() / 1000;
+      if(!ob || !ob.ok){ runner.lost++; $('#runText').textContent = '공을 못 찾았어요. 수평으로 기다려요.'; if(runner.lost >= 3){ moveCmd(runner.ac, p.aC); sendA(runner.ac.cmd); } runner.log.push({u:null, a:runner.ac.cmd}); return; }
+      runner.lost = 0;
+      var v = runner.prevU == null ? 0 : (ob.u - runner.prevU) * Lm / Math.max(0.03, now - runner.prevT);
+      runner.prevU = ob.u; runner.prevT = now;
+      var s = stateOf(ob.u, v), a = greedyOf(Qs.q, s, r);
+      moveCmd(runner.ac, acts[a]); sendA(runner.ac.cmd); runner.log.push({u:ob.u, a:runner.ac.cmd});
+      runner.hist.push([now, clamp(Math.floor(ob.u * 5), 0, 4) === 2 ? 1 : 0]);
+      while(runner.hist.length && runner.hist[0][0] < now - 10) runner.hist.shift();
+      var inC = runner.hist.reduce(function(x, y){ return x + y[1]; }, 0) / runner.hist.length;
+      $('#runScore').textContent = Math.round(inC * 100) + '%'; $('#runScore').classList.remove('none'); runner.score = inC; showGap(Qs.score, inC, true);
+      $('#runText').textContent = '실행 ' + ((performance.now() - runner.t0) / 1000).toFixed(0) + (runner.dur ? '/' + runner.dur : '') + '초, 공: ' + POS[clamp(Math.floor(ob.u * 5), 0, 4)] + ', ' + MOV[v < -V0 ? 0 : v > V0 ? 2 : 1] + ' → ' + ACTN[a] + ' (목표 A' + acts[a] + ', 지금 A' + runner.ac.cmd + ')';
+      renderQ($('#qtable'), Qs.q, s);
+    }, 100);
+    $('#runBtn').disabled = true; $('#stopBtn').disabled = false; updateFlow();
+    setMsg('#runMsg', (label ? label + ': ' : '') + '가상에서 배운 점수표로 실물을 움직이는 중이에요. 실물에서는 배우지 않아요.', 'ok');
+  });
 }
 var lastRun = null, fitRes = null;
+var lastDur = 20;
+function runner_doneMsg(sc){ return lastDur + '초 실행을 마쳤어요. 실물 점수 ' + Math.round((sc || 0) * 100) + '%. 수평 각도로 돌려 두었어요.'; }
 function stopRun(quiet){
   if(!runner) return;
   clearInterval(runner.timer);
-  var R = runner; runner = null;
+  var R = runner; runner = null; lastDur = R.dur || Math.round(R.log.length / 10);
+  if(R.done) setTimeout(function(){ R.done(R.log.length >= 50 ? (R.score || 0) : null); }, 0);
   if(R.log.length >= 50){
     lastRun = {log:R.log, mode:mode, params:Qs ? Qs.params : null, from:R.from};
-    var loops = store.get('loops', []); loops.push({score:R.score || 0, sim:Qs ? Qs.score : null, qAt:Qs ? Qs.at : 0, src:Qs ? Qs.source : '', dr:!!(Qs && Qs.params.dr), secs:Math.round(R.log.length / 10), mode:mode, from:R.from});
+    var loops = store.get('loops', []); loops.push({score:R.score || 0, sim:Qs ? Qs.score : null, qAt:Qs ? Qs.at : 0, qN:Qs && Qs.n ? Qs.n : 0, src:Qs ? Qs.source : '', dr:!!(Qs && Qs.params.dr), secs:Math.round(R.log.length / 10), mode:mode, from:R.from});
     store.set('loops', loops.slice(-12)); showLoops();
     var runs = store.get('runs', []); runs.push({log:R.log.map(function(x){ return [x.u == null ? -1 : Math.round(x.u * 1000) / 1000, x.a]; }), from:R.from, mode:mode});
     store.set('runs', runs.slice(-6)); showRuns();
   }
   if(Qs) rampTo(Qs.params.aC);
   $('#qbox').classList.remove('live'); renderQ($('#qtable'), Qs ? Qs.q : null, -1);
-  $('#runBtn').disabled = !Qs; $('#stopBtn').disabled = true; updateFlow();
+  $('#runBtn').disabled = !Qs || !!evalSeq; $('#stopBtn').disabled = !evalSeq; updateFlow();
   if(!quiet) setMsg('#runMsg', '멈췄어요. 수평 각도로 돌려 두었어요.', '');
 }
 $('#runBtn').addEventListener('click', startRun);
@@ -1646,16 +1688,61 @@ function loopTag(x){
   if(x.dr) t.push('값 흔들기');
   return t.length ? '(' + t.join(', ') + ')' : '';
 }
+/* ---------- 점수표 보관과 실물에서 고르기 ----------
+   학습할 때마다 번호를 붙여 보관. 점수표마다 왼쪽 끝, 오른쪽 끝 출발을 한 번 이상씩 실행해 평균으로 견줌
+   (한 번 잘 된 회차로 고르면 운을 고르는 셈: 같은 점수표도 출발한 끝에 따라 100%, 0%가 나옴) */
+function keepTable(q, curve){
+  var n = store.get('qN', 0) + 1; store.set('qN', n); q.n = n;
+  var qh = store.get('qhist', []);
+  qh.push({n:n, at:q.at, q:q.q, params:q.params, score:q.score, source:q.source, curve:curve || null});
+  store.set('qhist', qh.slice(-10));
+}
+function mean(a){ return a.reduce(function(x, y){ return x + y; }, 0) / a.length; }
+function tableRuns(n){
+  var o = {left:[], right:[]};
+  if(n) realLoops().forEach(function(x){ if(x.qN === n && o[x.from]) o[x.from].push(x.score); });
+  return o;
+}
+function bestTable(){
+  var ns = {}, best = null;
+  realLoops().forEach(function(x){ if(x.qN) ns[x.qN] = 1; });
+  var have = store.get('qhist', []).map(function(t){ return t.n; });
+  Object.keys(ns).forEach(function(k){
+    var n = +k, o = tableRuns(n); if(!o.left.length || !o.right.length || have.indexOf(n) < 0) return;
+    var m = (mean(o.left) + mean(o.right)) / 2;
+    if(!best || m > best.m) best = {n:n, m:m, l:mean(o.left), r:mean(o.right)};
+  });
+  return best;
+}
+function loadTable(n){
+  var t = store.get('qhist', []).filter(function(x){ return x.n === n; })[0];
+  if(!t || validSP(t.params)) return;
+  stopRun(true); stopPlay();
+  Qs = {q:t.q, params:t.params, score:t.score, source:t.source, at:t.at, n:t.n}; store.set('Q', Qs);
+  SP = Object.assign({}, t.params); spSource = t.source || 'edited'; store.set('sim', SP); store.set('simSource', spSource);
+  store.set('level', SP.aC); showMeasA();
+  fillSP(); drawSimIdle(); renderQ($('#qtable'), Qs.q, -1);
+  if(t.curve) drawCurve([t.curve], 4000, 100, 0);
+  $('#trainText').textContent = n + '번 점수표를 다시 불러왔어요(가상 점수 ' + Math.round(t.score * 100) + '%). 그 점수표를 만든 가상 트랙 값도 함께 돌렸어요.';
+  flash('#arrMove'); updateChips(); updateRealInfo();
+}
 function showLoops(){
   var L = realLoops().slice(-6), n0 = realLoops().length - L.length;
-  if(!L.length){ $('#hist').innerHTML = '<div class="empty">실물에서 실행하면 회차마다 가상 점수와 실물 점수가 여기에 쌓여요. 두 점수의 차이가 현실 격차예요.</div>'; return; }
-  var SRC = {measured:'잰 값', fitted:'기록으로 고침', edited:'직접 고침', 'default':'기본값'}, FR = {left:'왼끝', right:'오른끝', here:'그 자리'};
-  var h = '<table><tr><th>회</th><th>가상</th><th>실물</th><th>가상 트랙</th></tr>';
+  var FR = {left:'왼끝', right:'오른끝', here:'그 자리'}, SRC = {measured:'잰 값', fitted:'기록으로 고침', edited:'직접 고침', 'default':'기본값'};
+  if(!L.length){ $('#hist').innerHTML = ''; return; }
+  var h = '<table><tr><th>회</th><th>점수표</th><th>출발</th><th>가상</th><th>실물</th></tr>';
   L.forEach(function(x, i){
-    var t = (SRC[x.src] || '') + (x.dr ? ', 흔들기' : '');
-    h += '<tr title="' + (FR[x.from] ? FR[x.from] + ' 출발, ' : '') + x.secs + '초 실행"><td>' + (n0 + i + 1) + '</td><td class="s">' + (x.sim == null ? '—' : Math.round(x.sim * 100) + '%') + '</td><td class="r">' + Math.round(x.score * 100) + '%</td><td class="g">' + t + '</td></tr>';
+    h += '<tr title="가상 트랙: ' + (SRC[x.src] || '') + (x.dr ? ', 값 흔들기' : '') + ', ' + x.secs + '초 실행"><td>' + (n0 + i + 1) + '</td><td class="g">' + (x.qN ? x.qN + '번' : '—') + '</td><td class="g">' + (FR[x.from] || '') + '</td><td class="s">' + (x.sim == null ? '—' : Math.round(x.sim * 100) + '%') + '</td><td class="r">' + Math.round(x.score * 100) + '%</td></tr>';
   });
-  $('#hist').innerHTML = h + '</table>';
+  h += '</table>';
+  var b = bestTable();
+  if(b){
+    var cur = Qs && Qs.n === b.n;
+    h += '<div class="pick"><span>실물에서 가장 좋았던 점수표 <b>' + b.n + '번</b>: 왼끝 ' + Math.round(b.l * 100) + '%, 오른끝 ' + Math.round(b.r * 100) + '%, 평균 ' + Math.round(b.m * 100) + '%</span>' +
+      (cur ? '<span class="hint">지금 쓰는 점수표예요</span>' : '<button class="btn small" id="pickBest" data-n="' + b.n + '">' + b.n + '번 점수표로 바꾸기</button>') + '</div>';
+  } else h += '<div class="pick hint">점수표마다 왼쪽 끝, 오른쪽 끝에서 한 번씩 실행하면 평균이 가장 좋은 점수표를 골라 줘요</div>';
+  $('#hist').innerHTML = h;
+  var pb = $('#pickBest'); if(pb) pb.addEventListener('click', function(){ loadTable(+this.dataset.n); });
 }
 
 /* 실행 기록으로 가상 고치기: 같은 각도 순서를 가상에 넣어 실물 궤적과 가장 비슷해지는 값 찾기 (실행 기록 기반 시스템 식별) */
@@ -1745,7 +1832,7 @@ function drawFit(log, before, after){
 }
 $('#fitBtn').addEventListener('click', fitRun);
 $('#runsClear').addEventListener('click', function(){ store.set('runs', store.get('runs', []).filter(function(x){ return x.mode !== mode; })); showRuns(); $('#fitCv').hidden = true; setMsg('#fitText', '모은 실행 기록을 지웠어요.', ''); updateFlow(); });
-$('#stopBtn').addEventListener('click', function(){ if(mover){ mover.stop = true; return; } stopRun(); });
+$('#stopBtn').addEventListener('click', function(){ if(evalSeq) evalSeq.stop = true; if(mover){ mover.stop = true; return; } stopRun(); });
 
 /* ---------- ② 실물 재기 ---------- */
 var meas = {A:90, armed:false, u0:null, t0:0, back:null};
@@ -1936,7 +2023,7 @@ $('#resetAll').addEventListener('click', function(){
   if(Date.now() - resetArm > 4000){ resetArm = Date.now(); this.textContent = '정말 지울까요? 한 번 더 누르세요'; var b = this; setTimeout(function(){ if(Date.now() - resetArm >= 4000) b.textContent = '처음부터'; }, 4100); return; }
   if(autoM) autoM.stop = true;
   stopRun(true); stopPlay();
-  ['Q', 'sim', 'simSource', 'meas', 'level', 'color', 'bg', 'endL', 'endR', 'detect', 'hidden', 'loops', 'curve', 'runs'].forEach(function(k){ try{ localStorage.removeItem('pairl.' + k); }catch(e){} });
+  ['Q', 'sim', 'simSource', 'meas', 'level', 'color', 'bg', 'endL', 'endR', 'detect', 'hidden', 'loops', 'curve', 'runs', 'qhist', 'qN'].forEach(function(k){ try{ localStorage.removeItem('pairl.' + k); }catch(e){} });
   location.reload();
 });
 $('#autoStop').addEventListener('click', function(){ if(autoM) autoM.stop = true; });
@@ -2011,6 +2098,7 @@ $('#bgSnap').addEventListener('click', snapBg);
 $('#setR').addEventListener('click', function(){ setEnd('R'); });
 
 /* ---------- 시작 ---------- */
+if(Qs && !Qs.n){ var cv1 = store.get('curve', null); keepTable(Qs, cv1 && cv1.c ? cv1.c[cv1.best] : null); store.set('Q', Qs); }
 fillSP();
 var mv = store.get('meas', null);
 if(mv){ $('#m_aL').value = mv.aL; $('#m_aR').value = mv.aR; $('#m_lat').value = mv.lat; $('#m_sticky').value = mv.sticky || ''; }
